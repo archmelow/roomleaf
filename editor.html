@@ -16,6 +16,13 @@ button[aria-label="History"], .ide-redesign-toolbar-button-container:has(> butto
 .roomleaf-share output { display: block; font: 18px ui-monospace, monospace; padding: 12px; background: #f4f5f6; border-radius: 4px; margin-bottom: 16px; user-select: all }
 .roomleaf-share div { display: flex; gap: 8px } .roomleaf-share button { font: 600 14px inherit; padding: 9px 14px; border-radius: 99px; border: 1px solid #8f99a8; background: #fff; color: #1b222c }
 .roomleaf-share button[data-copy=code] { background: #098842; border-color: #098842; color: #fff }
+.roomleaf-share textarea { display: block; width: 100%; margin: 6px 0 16px; padding: 8px; font: 14px inherit; border: 1px solid #8f99a8; border-radius: 4px; color: #1b222c; background: #fff } .roomleaf-share label { display: block; font-size: 14px }
+.roomleaf-autopilot { display: flex; align-items: center; gap: 8px; margin-right: 8px; font-size: 13px; color: var(--content-primary-themed); white-space: nowrap }
+.roomleaf-autopilot span { max-width: 230px; overflow: hidden; text-overflow: ellipsis } .roomleaf-autopilot span::before { content: ""; display: inline-block; width: 8px; height: 8px; margin-right: 6px; border-radius: 50%; background: #098842 }
+.roomleaf-autopilot span[data-state=away]::before { background: #8f99a8 } .roomleaf-autopilot span[data-state=working]::before { background: #366cbf } .roomleaf-autopilot span[data-state=waiting]::before { background: #de8014 }
+.roomleaf-autopilot button { font-weight: 600; padding: 3px 12px; border-radius: 99px; border: 1px solid currentColor; background: none; color: inherit } .roomleaf-autopilot button:disabled { opacity: .5 }
+.roomleaf-autopilot button[aria-pressed=true] { background: #b83a33; border-color: #b83a33; color: #fff }
+@media (max-width: 900px) { .roomleaf-autopilot span { display: none } }
 </style>
 </head>
 <body class="editor" data-theme="light">
