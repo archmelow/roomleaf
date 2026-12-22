@@ -10,6 +10,7 @@ const dist = path.join(here, 'dist')
 const manifest = JSON.parse(fs.readFileSync(path.join(web, 'manifest.json')))
 const strip = p => p.replace(/^\//, '')
 const ide = manifest.entrypoints['pages/ide'].assets
+const list = manifest.entrypoints['pages/project-list'].assets
 const css = [...manifest.entrypoints['main-style'].assets.css, ...ide.css].map(strip)
 const lib = prefix => { // e.g. js/libs/mathjax-3.2.2
   const [dir, stem] = [path.dirname(prefix), path.basename(prefix)]
@@ -17,6 +18,7 @@ const lib = prefix => { // e.g. js/libs/mathjax-3.2.2
 }
 const BUILD = {
   scripts: ide.js.map(strip),
+  projects: { scripts: list.js.map(strip) },
   mathjax: `${lib('js/libs/mathjax-')}/tex-svg.js`,
   dictionaries: `js/dictionaries/${fs.readdirSync(path.join(web, 'js/dictionaries'))[0]}/`,
 }
@@ -60,10 +62,13 @@ if (process.argv.includes('--full') || !fs.existsSync(path.join(dist, 'js'))) {
 for (const f of fs.readdirSync(path.join(here, 'static'))) fs.cpSync(path.join(here, 'static', f), path.join(dist, f), { recursive: true })
 const home = path.join(dist, 'index.html')
 fs.writeFileSync(home, fs.readFileSync(home, 'utf8').replace('<!--LOGO-->', fs.readFileSync(path.join(here, 'logo.svg'), 'utf8').trim()))
-const page = path.join(dist, 'editor.html')
-fs.writeFileSync(page, fs.readFileSync(page, 'utf8').replace('<!--STYLES-->', css.map(c => `<link rel="stylesheet" href="${c}">`).join('\n')))
+const mainCss = manifest.entrypoints['main-style'].assets.css.map(strip)
+for (const [file, sheets] of [['editor.html', css], ['projects.html', [...mainCss, ...(list.css || []).map(strip)]]]) {
+  const page = path.join(dist, file)
+  fs.writeFileSync(page, fs.readFileSync(page, 'utf8').replace('<!--STYLES-->', sheets.map(c => `<link rel="stylesheet" href="${c}">`).join('\n')))
+}
 await build({
-  entryPoints: fs.existsSync(path.join(here, 'src/home.js')) ? ['src/editor.js', 'src/home.js'] : ['src/editor.js'],
+  entryPoints: ['src/editor.js', 'src/home.js', 'src/projects.js'],
   absWorkingDir: here, bundle: true, minify: true, format: 'iife', target: 'es2022', outdir: path.join(dist, 'roomleaf'),
   plugins: [{ name: 'build-info', setup(b) {
     b.onResolve({ filter: /^roomleaf:build$/ }, () => ({ path: 'build', namespace: 'info' }))

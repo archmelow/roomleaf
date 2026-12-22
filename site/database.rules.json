@@ -4,12 +4,13 @@
     ".write": false,
     "index": {
       ".read": "auth != null && auth.token.email === 'admin@archmelow.github.io'",
-      ".write": "auth != null && auth.token.email === 'admin@archmelow.github.io'"
+      ".write": "auth != null && auth.token.email === 'admin@archmelow.github.io'",
+      "$code": { ".write": "auth != null && auth.uid === 'ql1voWDZFDgRlmS1g6m2ttrtoh23' && !data.exists()" }
     },
     "rooms": {
       "$code": {
         ".read": "data.child('meta').exists() || (auth != null && auth.token.email === 'admin@archmelow.github.io')",
-        ".write": "(auth != null && auth.token.email === 'admin@archmelow.github.io') || (data.child('meta/name').exists() && newData.child('meta/name').exists())",
+        ".write": "(auth != null && auth.token.email === 'admin@archmelow.github.io') || (newData.child('meta/name').exists() && (data.child('meta/name').exists() || (!data.exists() && auth != null && auth.uid === 'ql1voWDZFDgRlmS1g6m2ttrtoh23')))",
         ".validate": "$code.length >= 12",
         "docs": { "$doc": { "ops": { "$v": { ".validate": "!data.exists() && newData.hasChildren(['op', 'src', 'uid', 't'])" } } } }
       }

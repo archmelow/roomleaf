@@ -1,17 +1,12 @@
 // Plays the part of Overleaf's server inside the browser: a stand-in for the
 // socket.io connection and for the HTTP API, both backed by RoomStore.
 import { zipSync, unzipSync } from 'fflate'
+import { asText } from './import.js'
 import { sha1 } from './room-store.js'
 import { parseSyncTex, syncToPdf, syncToCode } from './synctex.js'
 
 const ROOT = 'root'
 const MAX_SAVED_PDF = 30 * 1024 * 1024
-const TEXT_EXTENSIONS = new Set([
-  'tex', 'latex', 'sty', 'cls', 'bst', 'bib', 'bibtex', 'txt', 'tikz', 'mtx',
-  'rtex', 'md', 'asy', 'lbx', 'bbx', 'cbx', 'm', 'lco', 'dtx', 'ins', 'ist',
-  'def', 'clo', 'ldf', 'rmd', 'lua', 'gv', 'mf', 'yml', 'yaml', 'lhs', 'mk',
-  'xmpdata', 'cfg', 'rnw', 'ltx', 'inc',
-])
 const MIME = {
   pdf: 'application/pdf', png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg',
   svg: 'image/svg+xml', gif: 'image/gif', log: 'text/plain; charset=utf-8',
@@ -188,6 +183,7 @@ export class Backend {
   }
 
   async applyOtUpdate(docId, update) {
+    this.store.touch(this.me.name)
     const result = await this.store.doc(docId).commit({
       op: update.op, v: update.v, src: this.publicId, uid: this.me.id, dupIfSource: update.dupIfSource,
     })
@@ -348,10 +344,15 @@ export class Backend {
     return json({ success: true, ...(await this.putFile(name, parent, bytes)) })
   }
 
+  async savedPdf() {
+    const last = await this.store.getLast()
+    return unzipSync(await this.store.getLastBytes(last))['output.pdf']
+  }
+
   async putFile(name, parent, bytes) {
+    this.store.touch(this.me.name)
     const existing = this.child(parent, name)
-    const content = TEXT_EXTENSIONS.has(extension(name)) || /^(latexmkrc|\.latexmkrc|makefile)$/i.test(name)
-      ? decodeText(bytes) : null
+    const content = asText(name, bytes)
     if (existing) await this.store.removeEntities([existing[0]])
     if (content !== null) {
       const id = await this.store.addDoc(name, parent, content)
@@ -576,15 +577,6 @@ export class Backend {
 
 function validName(name) {
   return typeof name === 'string' && name.length > 0 && name.length <= 150 && !/[/\\*\u0000-\u001f]|^\.\.?$|^\s|\s$/.test(name)
-}
-
-function decodeText(bytes) {
-  try {
-    const s = new TextDecoder('utf-8', { fatal: true }).decode(bytes)
-    return s.includes('\u0000') ? null : s.replace(/\r\n?/g, '\n')
-  } catch {
-    return new TextDecoder('windows-1252').decode(bytes).replace(/\r\n?/g, '\n')
-  }
 }
 
 export function loadSettings() {

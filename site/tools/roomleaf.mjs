@@ -778,7 +778,7 @@ var require_base = __commonJS({
       getState: function() {
         return this.STATES[this.readyState] || null;
       },
-      addExtension: function(extension) {
+      addExtension: function(extension2) {
         return false;
       },
       setHeader: function(name5, value) {
@@ -1544,8 +1544,8 @@ var require_hybi = __commonJS({
       MAX_RESERVED_ERROR: 4999,
       // http://www.w3.org/International/questions/qa-forms-utf-8.en.php
       UTF8_MATCH: /^([\x00-\x7F]|[\xC2-\xDF][\x80-\xBF]|\xE0[\xA0-\xBF][\x80-\xBF]|[\xE1-\xEC\xEE\xEF][\x80-\xBF]{2}|\xED[\x80-\x9F][\x80-\xBF]|\xF0[\x90-\xBF][\x80-\xBF]{2}|[\xF1-\xF3][\x80-\xBF]{3}|\xF4[\x80-\x8F][\x80-\xBF]{2})*$/,
-      addExtension: function(extension) {
-        this._extensions.add(extension);
+      addExtension: function(extension2) {
+        this._extensions.add(extension2);
         return true;
       },
       start: function() {
@@ -3175,6 +3175,7 @@ var require_text = __commonJS({
 
 // src/cli.js
 import fs from "node:fs";
+import os from "node:os";
 import path from "node:path";
 
 // node_modules/@firebase/util/dist/postinstall.mjs
@@ -19274,6 +19275,13 @@ var RoomStore = class {
   updateMeta(fields) {
     return update(this.ref("meta"), fields);
   }
+  // Remembers for the project list when, and by whom, the paper was changed.
+  touch(name5) {
+    if (Date.now() - (this.touched || 0) < 6e4) return;
+    this.touched = Date.now();
+    this.updateMeta({ updated: this.touched, updatedBy: name5 }).catch(() => {
+    });
+  }
   async getTree() {
     return (await get(this.ref("tree"))).val() || {};
   }
@@ -19567,6 +19575,123 @@ function newCode() {
   return out;
 }
 
+// src/import.js
+var TEXT_EXTENSIONS = /* @__PURE__ */ new Set([
+  "tex",
+  "latex",
+  "sty",
+  "cls",
+  "bst",
+  "bib",
+  "bibtex",
+  "txt",
+  "tikz",
+  "mtx",
+  "rtex",
+  "md",
+  "asy",
+  "lbx",
+  "bbx",
+  "cbx",
+  "m",
+  "lco",
+  "dtx",
+  "ins",
+  "ist",
+  "def",
+  "clo",
+  "ldf",
+  "rmd",
+  "lua",
+  "gv",
+  "mf",
+  "yml",
+  "yaml",
+  "lhs",
+  "mk",
+  "xmpdata",
+  "cfg",
+  "rnw",
+  "ltx",
+  "inc",
+  "bbl"
+]);
+var extension = (name5) => name5.split(".").pop().toLowerCase();
+function asText(name5, bytes) {
+  if (!TEXT_EXTENSIONS.has(extension(name5)) && !/^(latexmkrc|\.latexmkrc|makefile)$/i.test(name5)) return null;
+  try {
+    const s = new TextDecoder("utf-8", { fatal: true }).decode(bytes);
+    return s.includes("\0") ? null : s.replace(/\r\n?/g, "\n");
+  } catch {
+    return new TextDecoder("windows-1252").decode(bytes).replace(/\r\n?/g, "\n");
+  }
+}
+var IGNORED = [
+  /(^|\/)(__MACOSX|\.git|\.texpadtmp|\.R|\.venv|venv|node_modules)(\/|$)/,
+  /(^|\/)\.(?!latexmkrc$)[^/]*$/,
+  /(^|\/)(Thumbs\.db|desktop\.ini)$/i,
+  /\.(dvi|aux|log|toc|out|pdfsync|synctex|synctex\(busy\)|fdb_latexmk|fls|nlo|ind|glo|gls|glg|blg|doc|docx|gz|swp)$/i
+];
+function tidy(files) {
+  let paths = Object.keys(files).filter((p) => !p.endsWith("/") && !p.split("/").includes("..") && !IGNORED.some((r) => r.test(p)));
+  let prefix = "";
+  for (; ; ) {
+    const first = paths[0]?.slice(prefix.length).split("/");
+    if (!first || first.length < 2 || !paths.every((p) => p.startsWith(`${prefix}${first[0]}/`))) break;
+    prefix += `${first[0]}/`;
+  }
+  const hasBib = paths.some((p) => /\.bib$/i.test(p));
+  paths = paths.filter((p) => !(hasBib && /\.bbl$/i.test(p)));
+  return Object.fromEntries(paths.map((p) => [p.slice(prefix.length), files[p]]));
+}
+function findRoot(texts) {
+  const depth = (p) => p.split("/").length;
+  const candidates = Object.keys(texts).filter((p) => /\.(tex|ltx|rtex|rnw)$/i.test(p)).sort((a, b) => depth(a) - depth(b) || /(^|\/)main\.tex$/i.test(b) - /(^|\/)main\.tex$/i.test(a) || /rebuttal|supp/i.test(a) - /rebuttal|supp/i.test(b) || texts[a].length - texts[b].length || (a < b ? -1 : 1));
+  return candidates.find((p) => /^\s*\\documentclass/m.test(texts[p])) || candidates[0];
+}
+function findTitle(tex = "") {
+  const title = tex.replace(/(^|[^\\])%.*$/gm, "$1").match(/\\title\s*(?:\[[^\]]*\])?\s*\{((?:[^{}]|\{(?:[^{}]|\{[^{}]*\})*\})*)\}/)?.[1];
+  return title?.replace(/\\LaTeX(\{\}|\\)?/g, "LaTeX").replace(/\\(vspace|hspace|thanks|footnote)\*?\{[^{}]*\}/g, " ").replace(/\\\\(\[[^\]]*\])?/g, " ").replace(/\\[a-zA-Z]+\*?/g, " ").replace(/\\(.)/g, "$1").replace(/[{}~]/g, " ").replace(/\s+/g, " ").trim().slice(0, 150);
+}
+var unzip = (bytes) => tidy(unzipSync(bytes));
+async function createRoom(db, { files, name: name5, fallback = "Untitled", code = newCode(), onProgress = () => {
+} }) {
+  const texts = {};
+  for (const [p, bytes] of Object.entries(files)) {
+    const s = asText(p.split("/").pop(), bytes);
+    if (s !== null) texts[p] = s;
+  }
+  const root = findRoot(texts);
+  if (!root) throw new Error(".tex \uD30C\uC77C\uC774 \uC5C6\uC2B5\uB2C8\uB2E4");
+  const program = texts[root].match(/^%\s*!\s*TEX\s+(?:TS-)?program\s*=\s*(pdflatex|xelatex|lualatex)/im)?.[1].toLowerCase();
+  const meta = { name: name5 || findTitle(texts[root]) || fallback, compiler: program || "pdflatex", created: Date.now() };
+  await set(ref(db, `index/${code}`), { created: meta.created });
+  await set(ref(db, `rooms/${code}/meta`), meta);
+  const store = new RoomStore(db, code);
+  const folders = /* @__PURE__ */ new Map([["", "root"]]);
+  for (const p of Object.keys(files)) {
+    const parts = p.split("/").slice(0, -1);
+    for (let i2 = 1; i2 <= parts.length; i2++) {
+      const at = parts.slice(0, i2).join("/");
+      if (!folders.has(at)) folders.set(at, await store.addFolder(parts[i2 - 1], folders.get(parts.slice(0, i2 - 1).join("/"))));
+    }
+  }
+  const waiting = Object.keys(files), total = waiting.length;
+  let done = 0;
+  await Promise.all(Array.from({ length: 5 }, async () => {
+    for (let p; p = waiting.shift(); ) {
+      const at = p.lastIndexOf("/"), parent = folders.get(p.slice(0, Math.max(at, 0))), base = p.slice(at + 1);
+      if (texts[p] === void 0) await store.addFile(base, parent, files[p]);
+      else {
+        const id = await store.addDoc(base, parent, texts[p]);
+        if (p === root) await store.updateMeta({ rootDoc: id });
+      }
+      onProgress(++done, total);
+    }
+  }));
+  return { code, root, total, ...meta };
+}
+
 // src/cli.js
 var ROOT = "root";
 var isText = (name5) => /\.(tex|latex|sty|cls|bst|bib|txt|tikz|md|bbx|cbx|lbx|def|cfg|ltx|inc)$|^latexmkrc$/i.test(name5);
@@ -19771,6 +19896,7 @@ async function live(store, db, dir) {
     if (now !== known.text) {
       const op = diffToOps(known.text, now);
       await session.commit({ op, v: known.v, src: me, uid: "claude" });
+      store.touch("Claude");
       showAt(id, session.text, op.at(-1).p);
     }
     const { version: v, text: shared } = session;
@@ -19913,8 +20039,12 @@ async function main() {
   const config = JSON.parse(fs.readFileSync(process.env.ROOMLEAF_CONFIG || path.join(import.meta.dirname, "config.json")));
   const app = initializeApp(config.firebase);
   const db = getDatabase(app);
-  if (config.emulator) connectDatabaseEmulator(db, config.emulator.host, config.emulator.port, process.env.ROOMLEAF_ADMIN ? { mockUserToken: "owner" } : {});
+  if (config.emulator) connectDatabaseEmulator(db, config.emulator.host, config.emulator.port, process.env.ROOMLEAF_ADMIN ? { mockUserToken: "owner" } : command === "create" ? { mockUserToken: { sub: config.emulator.agentUid } } : {});
   else if (process.env.ROOMLEAF_ADMIN) await signInWithEmailAndPassword(getAuth(app), config.adminEmail, process.env.ROOMLEAF_ADMIN);
+  else if (command === "create") {
+    const { email, password } = JSON.parse(fs.readFileSync(process.env.ROOMLEAF_AGENT || path.join(os.homedir(), ".config/roomleaf/agent.json")));
+    await signInWithEmailAndPassword(getAuth(app), email, password);
+  }
   const store = (code) => new RoomStore(db, normaliseCode(code));
   if (command === "pull") await pull(store(args[0]), args[1]);
   else if (command === "push") await push2(store(args[0]), args[1], { deleteMissing: args.includes("--delete") });
@@ -19937,16 +20067,18 @@ async function main() {
       console.log(prettyCode(code), (await store(code).getMeta())?.name);
     }
   } else if (command === "create") {
-    const code = normaliseCode(args[2] || newCode());
-    await set(ref(db, `index/${code}`), { created: Date.now() });
-    await set(ref(db, `rooms/${code}/meta`), { name: args[0], compiler: "pdflatex", created: Date.now() });
-    if (args[1]) {
-      await push2(store(code), args[1]);
-      const id = pathsOf(await store(code).getTree()).get("main.tex");
-      if (id) await store(code).updateMeta({ rootDoc: id });
-    }
-    console.log("room code:", prettyCode(code));
-  } else console.log("usage: roomleaf live CODE DIR | say CODE TEXT | chat CODE | pdf CODE DIR | rm CODE PATH | pull|push CODE DIR [--delete] | list | create NAME [DIR]   (list/create need ROOMLEAF_ADMIN)");
+    let [source, name5] = args;
+    if (args[2]) [name5, source] = args;
+    const files = fs.statSync(source).isDirectory() ? tidy(Object.fromEntries(fs.readdirSync(source, { recursive: true }).map((p) => p.split(path.sep).join("/")).filter((p) => fs.statSync(path.join(source, p)).isFile()).map((p) => [p, new Uint8Array(fs.readFileSync(path.join(source, p)))]))) : unzip(new Uint8Array(fs.readFileSync(source)));
+    const room = await createRoom(db, {
+      files,
+      name: name5,
+      fallback: path.basename(path.resolve(source)).replace(/\.zip$/i, ""),
+      ...args[2] ? { code: normaliseCode(args[2]) } : {}
+    });
+    console.log(`"${room.name}": ${room.total} files, main file ${room.root}`);
+    console.log("room code:", prettyCode(room.code));
+  } else console.log("usage: roomleaf live CODE DIR | say CODE TEXT | chat CODE | pdf CODE DIR | rm CODE PATH | pull|push CODE DIR [--delete] | list | create ZIP|DIR [NAME]   (list needs ROOMLEAF_ADMIN)");
   goOffline(db);
 }
 main().then(() => process.exit(0), (e) => {

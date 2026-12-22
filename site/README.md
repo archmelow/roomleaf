@@ -35,7 +35,13 @@ Overleaf's editor as a static site: one room per paper, joined with a room code.
     node tools/roomleaf.mjs pull CODE DIR            # or work apart, then
     node tools/roomleaf.mjs push CODE DIR [--delete] # merge local edits back
     ROOMLEAF_ADMIN=<admin password> node tools/roomleaf.mjs list
-    ROOMLEAF_ADMIN=<admin password> node tools/roomleaf.mjs create "Paper name" [DIR]
+    node tools/roomleaf.mjs create paper.zip|DIR ["Paper name"]   # a new room from a project; prints its code
+
+`create` uses an account of its own (`~/.config/roomleaf/agent.json`: `{"email", "password"}`), whose uid is in
+`database.rules.json`. It can only add rooms: not list, change or delete those of others without their code.
+
+The admin logs in once and gets Overleaf's project list (`projects.html`) with every room; upload a zip there to make one.
+Overleaf's own files are changed only as in `overleaf.patch`; apply it before the webpack build.
 
 ## Opening quickly
 

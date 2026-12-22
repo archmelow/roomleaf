@@ -81,6 +81,13 @@ export class RoomStore {
     return update(this.ref('meta'), fields)
   }
 
+  // Remembers for the project list when, and by whom, the paper was changed.
+  touch(name) {
+    if (Date.now() - (this.touched || 0) < 60000) return
+    this.touched = Date.now()
+    this.updateMeta({ updated: this.touched, updatedBy: name }).catch(() => {})
+  }
+
   async getTree() {
     return (await get(this.ref('tree'))).val() || {}
   }

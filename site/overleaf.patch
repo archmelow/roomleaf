@@ -1,0 +1,57 @@
+diff --git a/services/web/frontend/js/features/project-list/components/table/cells/action-buttons/compile-and-download-project-pdf-button.tsx b/services/web/frontend/js/features/project-list/components/table/cells/action-buttons/compile-and-download-project-pdf-button.tsx
+index 768359e..cf62d33 100644
+--- a/services/web/frontend/js/features/project-list/components/table/cells/action-buttons/compile-and-download-project-pdf-button.tsx
++++ b/services/web/frontend/js/features/project-list/components/table/cells/action-buttons/compile-and-download-project-pdf-button.tsx
+@@ -162,7 +162,7 @@ function CompileErrorModal({
+         </OLModalHeader>
+         <OLModalBody>{t('generic_linked_file_compile_error')}</OLModalBody>
+         <OLModalFooter>
+-          <OLButton variant="primary" href={`/project/${project.id}`}>
++          <OLButton variant="primary" href={`editor.html#${project.id}`}>
+             {t('open_project')}
+           </OLButton>
+         </OLModalFooter>
+diff --git a/services/web/frontend/js/features/project-list/components/table/project-list-table-row.tsx b/services/web/frontend/js/features/project-list/components/table/project-list-table-row.tsx
+index cf05cfc..d4a889d 100644
+--- a/services/web/frontend/js/features/project-list/components/table/project-list-table-row.tsx
++++ b/services/web/frontend/js/features/project-list/components/table/project-list-table-row.tsx
+@@ -22,7 +22,7 @@ function ProjectListTableRow({ project, selected }: ProjectListTableRowProps) {
+         <ProjectCheckbox projectId={project.id} projectName={project.name} />
+       </td>
+       <td className="dash-cell-name">
+-        <a href={`/project/${project.id}`} translate="no">
++        <a href={`editor.html#${project.id}`} translate="no">
+           {project.name}
+         </a>{' '}
+         <InlineTags className="d-none d-md-inline" projectId={project.id} />
+diff --git a/services/web/frontend/js/shared/components/location.js b/services/web/frontend/js/shared/components/location.js
+index 287bba2..d237a0b 100644
+--- a/services/web/frontend/js/shared/components/location.js
++++ b/services/web/frontend/js/shared/components/location.js
+@@ -1,17 +1,24 @@
+ // window location-related functions in a separate module so they can be mocked/stubbed in tests
+ 
++// Roomleaf: static pages take the place of the server's routes
++const page = url =>
++  url === '/project'
++    ? 'projects.html'
++    : url.replace(/^\/project\/([^/?#]+)$/, 'editor.html#$1')
++
+ export const location = {
+   get href() {
+     // eslint-disable-next-line no-restricted-syntax
+     return window.location.href
+   },
+   assign(url) {
++    if (window.roomleafDownload?.(url)) return
+     // eslint-disable-next-line no-restricted-syntax
+-    window.location.assign(url)
++    window.location.assign(page(url))
+   },
+   replace(url) {
+     // eslint-disable-next-line no-restricted-syntax
+-    window.location.replace(url)
++    window.location.replace(page(url))
+   },
+   reload() {
+     // eslint-disable-next-line no-restricted-syntax

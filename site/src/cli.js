@@ -1,13 +1,15 @@
 // roomleaf CLI: lets Claude (or anyone with the code) work on a room as files.
 import fs from 'node:fs'
+import os from 'node:os'
 import path from 'node:path'
 import { initializeApp } from 'firebase/app'
 import { getDatabase, connectDatabaseEmulator, ref, set, get, onValue, goOffline } from 'firebase/database'
 import { getAuth, signInWithEmailAndPassword } from 'firebase/auth'
 import { unzipSync } from 'fflate'
 import { RoomStore, newId, sha1 } from './room-store.js'
+import { createRoom, tidy, unzip } from './import.js'
 import text from './ot-text.js'
-import { normaliseCode, newCode, prettyCode } from './connect.js'
+import { normaliseCode, prettyCode } from './connect.js'
 
 const ROOT = 'root'
 const isText = name => /\.(tex|latex|sty|cls|bst|bib|txt|tikz|md|bbx|cbx|lbx|def|cfg|ltx|inc)$|^latexmkrc$/i.test(name)
@@ -201,6 +203,7 @@ async function live(store, db, dir) {
     if (now !== known.text) {
       const op = diffToOps(known.text, now)
       await session.commit({ op, v: known.v, src: me, uid: 'claude' })
+      store.touch('Claude')
       showAt(id, session.text, op.at(-1).p)
     }
     // From here to the write nothing waits, so the file cannot change unseen.
@@ -318,8 +321,12 @@ async function main() {
   const config = JSON.parse(fs.readFileSync(process.env.ROOMLEAF_CONFIG || path.join(import.meta.dirname, 'config.json')))
   const app = initializeApp(config.firebase)
   const db = getDatabase(app)
-  if (config.emulator) connectDatabaseEmulator(db, config.emulator.host, config.emulator.port, process.env.ROOMLEAF_ADMIN ? { mockUserToken: 'owner' } : {})
+  if (config.emulator) connectDatabaseEmulator(db, config.emulator.host, config.emulator.port, process.env.ROOMLEAF_ADMIN ? { mockUserToken: 'owner' } : command === 'create' ? { mockUserToken: { sub: config.emulator.agentUid } } : {})
   else if (process.env.ROOMLEAF_ADMIN) await signInWithEmailAndPassword(getAuth(app), config.adminEmail, process.env.ROOMLEAF_ADMIN)
+  else if (command === 'create') { // with the agent's account, which may only add rooms
+    const { email, password } = JSON.parse(fs.readFileSync(process.env.ROOMLEAF_AGENT || path.join(os.homedir(), '.config/roomleaf/agent.json')))
+    await signInWithEmailAndPassword(getAuth(app), email, password)
+  }
   const store = code => new RoomStore(db, normaliseCode(code))
   if (command === 'pull') await pull(store(args[0]), args[1])
   else if (command === 'push') await push(store(args[0]), args[1], { deleteMissing: args.includes('--delete') })
@@ -341,17 +348,20 @@ async function main() {
     for (const code of Object.keys((await get(ref(db, 'index'))).val() || {})) {
       console.log(prettyCode(code), (await store(code).getMeta())?.name)
     }
-  } else if (command === 'create') { // create <name> [dir]
-    const code = normaliseCode(args[2] || newCode())
-    await set(ref(db, `index/${code}`), { created: Date.now() })
-    await set(ref(db, `rooms/${code}/meta`), { name: args[0], compiler: 'pdflatex', created: Date.now() })
-    if (args[1]) {
-      await push(store(code), args[1])
-      const id = pathsOf(await store(code).getTree()).get('main.tex')
-      if (id) await store(code).updateMeta({ rootDoc: id })
-    }
-    console.log('room code:', prettyCode(code))
-  } else console.log('usage: roomleaf live CODE DIR | say CODE TEXT | chat CODE | pdf CODE DIR | rm CODE PATH | pull|push CODE DIR [--delete] | list | create NAME [DIR]   (list/create need ROOMLEAF_ADMIN)')
+  } else if (command === 'create') { // create ZIP-OR-DIR [NAME]
+    let [source, name] = args
+    if (args[2]) [name, source] = args // create NAME DIR CODE, as the tests do
+    const files = fs.statSync(source).isDirectory()
+      ? tidy(Object.fromEntries(fs.readdirSync(source, { recursive: true }).map(p => p.split(path.sep).join('/'))
+        .filter(p => fs.statSync(path.join(source, p)).isFile()).map(p => [p, new Uint8Array(fs.readFileSync(path.join(source, p)))])))
+      : unzip(new Uint8Array(fs.readFileSync(source)))
+    const room = await createRoom(db, {
+      files, name, fallback: path.basename(path.resolve(source)).replace(/\.zip$/i, ''),
+      ...(args[2] ? { code: normaliseCode(args[2]) } : {}),
+    })
+    console.log(`"${room.name}": ${room.total} files, main file ${room.root}`)
+    console.log('room code:', prettyCode(room.code))
+  } else console.log('usage: roomleaf live CODE DIR | say CODE TEXT | chat CODE | pdf CODE DIR | rm CODE PATH | pull|push CODE DIR [--delete] | list | create ZIP|DIR [NAME]   (list needs ROOMLEAF_ADMIN)')
   goOffline(db)
 }
 main().then(() => process.exit(0), e => { console.error(e.message); process.exit(1) })

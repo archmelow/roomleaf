@@ -1,9 +1,10 @@
-import { initializeApp } from 'firebase/app'
+import { initializeApp, getApps } from 'firebase/app'
 import { getDatabase, connectDatabaseEmulator } from 'firebase/database'
 
 // `window.ROOMLEAF` comes from config.js, the one file to edit when deploying.
 export function connect({ mockUserToken } = {}) {
   const { firebase, emulator } = window.ROOMLEAF
+  if (getApps().length) return { app: getApps()[0], db: getDatabase(getApps()[0]) }
   const app = initializeApp(firebase)
   const db = getDatabase(app)
   if (emulator) connectDatabaseEmulator(db, emulator.host, emulator.port, mockUserToken ? { mockUserToken } : {})
