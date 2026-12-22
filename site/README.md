@@ -21,10 +21,10 @@ Overleaf's editor as a static site: one room per paper, joined with a room code.
 
 1. Firebase console: create a project (free Spark plan) and a Realtime Database in locked mode; paste in
    `database.rules.json`.
-2. Authentication > Email/Password: enable it, and add the user `admin@roomleaf.app`. Its password is the admin code.
+2. Authentication > Email/Password: enable it, and add the user `admin@archmelow.github.io`. Its password is the admin code.
    Do this before publishing the site.
 3. Project settings > web app: copy the configuration into `static/config.js` and into `tools/config.json`
-   (`{"firebase": {...}, "adminEmail": "admin@roomleaf.app"}`).
+   (`{"firebase": {...}, "adminEmail": "admin@archmelow.github.io"}`).
 4. Set `sourceUrl` in `static/config.js` (the AGPL requires offering the source), rebuild, publish `dist/` to GitHub Pages.
 
 ## Claude / command line

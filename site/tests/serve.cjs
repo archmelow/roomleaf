@@ -2,7 +2,7 @@
 const http = require('http'), fs = require('fs'), path = require('path')
 const dist = path.join(__dirname, '../dist')
 const mime = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.wasm': 'application/wasm', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.json': 'application/json', '.png': 'image/png' }
-const config = `window.ROOMLEAF={firebase:{apiKey:'x',projectId:'demo',databaseURL:'http://127.0.0.1:9123?ns=demo'},emulator:{host:'127.0.0.1',port:9123,adminCode:'test-admin'},adminEmail:'admin@roomleaf.app',texPack:'texlive'}`
+const config = `window.ROOMLEAF={firebase:{apiKey:'x',projectId:'demo',databaseURL:'http://127.0.0.1:9123?ns=demo'},emulator:{host:'127.0.0.1',port:9123,adminCode:'test-admin'},adminEmail:'admin@archmelow.github.io',texPack:'texlive'}`
 const RATE = Number(process.env.RATE || 0)
 let free = 0
 http.createServer((q, r) => {
