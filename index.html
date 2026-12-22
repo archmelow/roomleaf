@@ -13,7 +13,7 @@ main { max-width:880px; margin:0 auto; padding:clamp(24px,8vh,88px) 20px 48px }
 h1 { display:flex; align-items:center; gap:10px; font-size:26px; margin:0 0 28px }
 h1 svg { width:32px } h2 { font-size:18px; margin:0 0 16px }
 section { background:var(--card); border:1px solid var(--line); border-radius:8px; padding:24px; margin-bottom:20px }
-#join { max-width:440px }
+#join, #admin-form { max-width:440px }
 label { display:block; font-size:14px; color:var(--muted); margin-bottom:14px }
 input { display:block; width:100%; margin-top:4px; padding:10px 12px; font:inherit; color:var(--ink); background:#fff; border:1px solid #8f99a8; border-radius:4px }
 #code { font-family:ui-monospace,Menlo,monospace; letter-spacing:.04em }
@@ -43,13 +43,14 @@ td:last-child { text-align:right } td button + button { margin-left:4px } code {
   </form>
 </section>
 <details id="admin">
-  <summary>관리자 (새 논문 방 만들기 · 모든 방 보기)</summary>
+  <summary>관리자 로그인</summary>
   <section>
-    <p id="admin-help">이 사이트의 주인만 쓰는 곳입니다. 초대받은 분은 위에 방 코드만 넣으면 됩니다.<br>
-    관리자 코드는 Firebase의 Authentication → 사용자에서 <b id="admin-email"></b>을 추가할 때 정한 <b>비밀번호</b>입니다.</p>
-    <form id="admin-form" class="row">
-      <label>관리자 코드<input id="admin-code" type="password" placeholder="Firebase에서 정한 비밀번호" required autocomplete="current-password"></label>
-      <button>확인</button>
+    <form id="admin-form">
+      <h2>관리자 로그인</h2>
+      <p id="admin-help">새 논문 방을 만들고 모든 방을 볼 수 있습니다. 초대받은 분은 로그인 없이 위에 방 코드만 넣으면 됩니다.</p>
+      <label>이메일<input id="admin-email" type="email" required autocomplete="username"></label>
+      <label>비밀번호<input id="admin-code" type="password" required autocomplete="current-password"></label>
+      <button>로그인</button>
     </form>
     <div id="admin-panel" hidden>
       <h2>모든 방</h2>
