@@ -1,0 +1,10 @@
+% Roomleaf: the bbm fonts exist only as bitmaps made by Metafont, which cannot
+% run in the browser. Use the matching outline font from doublestroke instead.
+\ProvidesFile{ubbm.fd}[2026/12/22 Roomleaf substitute using doublestroke]
+\DeclareFontFamily{U}{bbm}{}
+\DeclareFontShape{U}{bbm}{m}{n}{<-9>dsrom8<9-11>dsrom10<11->dsrom12}{}
+\DeclareFontShape{U}{bbm}{bx}{n}{<->ssub*bbm/m/n}{}
+\DeclareFontShape{U}{bbm}{b}{n}{<->ssub*bbm/m/n}{}
+\DeclareFontShape{U}{bbm}{m}{sl}{<->ssub*bbm/m/n}{}
+\DeclareFontShape{U}{bbm}{bx}{sl}{<->ssub*bbm/m/n}{}
+\endinput

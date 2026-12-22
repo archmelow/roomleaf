@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Roomleaf</title>
+<style>
+:root { --ink:#1b222c; --muted:#5d6879; --line:#d5dae1; --accent:#098842; --page:#f4f5f6; --card:#fff; --bad:#b83a33 }
+* { box-sizing:border-box } [hidden] { display:none !important }
+body { margin:0; font:16px/1.5 "Noto Sans","Noto Sans KR",system-ui,sans-serif; color:var(--ink); background:var(--page) }
+main { max-width:880px; margin:0 auto; padding:clamp(24px,8vh,88px) 20px 48px }
+h1 { display:flex; align-items:center; gap:10px; font-size:26px; margin:0 0 28px }
+h1 svg { width:32px } h2 { font-size:18px; margin:0 0 16px }
+section { background:var(--card); border:1px solid var(--line); border-radius:8px; padding:24px; margin-bottom:20px }
+#join { max-width:440px }
+label { display:block; font-size:14px; color:var(--muted); margin-bottom:14px }
+input { display:block; width:100%; margin-top:4px; padding:10px 12px; font:inherit; color:var(--ink); background:#fff; border:1px solid #8f99a8; border-radius:4px }
+#code { font-family:ui-monospace,Menlo,monospace; letter-spacing:.04em }
+input:focus-visible, button:focus-visible, a:focus-visible, summary:focus-visible { outline:3px solid #9ed8b7; outline-offset:1px }
+button { font:600 15px/1 inherit; font-family:inherit; padding:11px 18px; border-radius:99px; border:1px solid transparent; background:var(--accent); color:#fff; cursor:pointer }
+button.plain { background:none; border-color:#8f99a8; color:var(--ink); padding:7px 12px; font-size:13px }
+button.danger { color:var(--bad); border-color:var(--bad) } button:disabled { opacity:.5; cursor:default }
+[role=alert] { color:var(--bad); font-size:14px; min-height:21px; margin:10px 0 0 }
+summary { cursor:pointer; color:var(--muted); font-size:14px } details[open] summary { margin-bottom:16px }
+.row { display:flex; gap:8px; align-items:end } .row label { flex:1; margin:0 }
+.rooms { overflow-x:auto; margin-top:20px } table { width:100%; border-collapse:collapse; font-size:14px }
+td, th { text-align:left; padding:10px 8px; border-top:1px solid var(--line); white-space:nowrap } td:first-child { white-space:normal; min-width:160px }
+td:last-child { text-align:right } td button + button { margin-left:4px } code { font-size:13px }
+</style>
+</head>
+<body>
+<main>
+<h1><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><path d="M5 27V6a2 2 0 0 1 2-2h13l7 7v16a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2z" fill="#2f6fb3"/><path d="M20 4l7 7h-7z" fill="#a9c8ea"/><path d="M10 16h12M10 20h12M10 24h7" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg>Roomleaf</h1>
+<section id="join">
+  <h2>논문 방 들어가기</h2>
+  <form id="join-form">
+    <label>방 코드<input id="code" required autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="xxxx-xxxx-xxxx-xxxx"></label>
+    <label>이름 (함께 쓰는 사람에게 보입니다)<input id="name" required maxlength="40" autocomplete="name"></label>
+    <button>들어가기</button>
+    <p id="join-error" role="alert"></p>
+  </form>
+</section>
+<details id="admin">
+  <summary>관리자</summary>
+  <section>
+    <form id="admin-form" class="row">
+      <label>관리자 코드<input id="admin-code" type="password" required autocomplete="current-password"></label>
+      <button>확인</button>
+    </form>
+    <div id="admin-panel" hidden>
+      <h2>모든 방</h2>
+      <form id="create-form" class="row">
+        <label>새 논문 이름<input id="new-name" required maxlength="150"></label>
+        <button>방 만들기</button>
+      </form>
+      <div class="rooms"><table><thead><tr><th>논문</th><th>방 코드</th><th>만든 날</th><th></th></tr></thead><tbody id="rooms"></tbody></table></div>
+    </div>
+    <p id="admin-error" role="alert"></p>
+  </section>
+</details>
+<p><small>Overleaf Community Edition의 코드를 바탕으로 만든 별개의 프로그램입니다 (AGPL-3.0). <a id="source" hidden>소스 코드</a></small></p>
+</main>
+<script src="config.js"></script>
+<script src="roomleaf/home.js"></script>
+</body>
+</html>
