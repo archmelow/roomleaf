@@ -9,7 +9,7 @@ let db = null
 const database = () => (db ||= connect().db)
 
 $('name').value = whoAmI().name
-$('admin-email').textContent = config.adminEmail
+$('admin-email').value = config.adminEmail
 if (config.sourceUrl) Object.assign($('source'), { href: config.sourceUrl, hidden: false })
 const fromLink = normaliseCode(location.hash)
 if (fromLink) $('code').value = prettyCode(fromLink)
@@ -25,7 +25,7 @@ $('join-form').addEventListener('submit', async event => {
   else location.href = `editor.html#${code}`
 })
 
-// The admin code is the password of the single admin account; the database
+// There is a single admin account; the database
 // rules, not this page, decide what it can reach.
 $('admin-form').addEventListener('submit', async event => {
   event.preventDefault()
@@ -35,10 +35,10 @@ $('admin-form').addEventListener('submit', async event => {
     if (config.emulator) db = connect({ mockUserToken: { sub: 'admin', email: code === config.emulator.adminCode ? config.adminEmail : 'nobody@example.com' } }).db
     else {
       database()
-      await signInWithEmailAndPassword(getAuth(), config.adminEmail, code)
+      await signInWithEmailAndPassword(getAuth(), $('admin-email').value.trim(), code)
     }
     await listRooms()
-    $('admin-form').hidden = $('admin-help').hidden = true
+    $('admin-form').hidden = true
     $('admin-panel').hidden = false
   } catch (error) {
     console.error(error)
@@ -50,8 +50,8 @@ function adminError({ code = '', message = '' }) {
   if (/network/.test(code)) return '연결할 수 없습니다. 인터넷 연결을 확인해 주세요.'
   if (/too-many-requests/.test(code)) return '여러 번 틀려서 잠시 막혔습니다. 몇 분 뒤에 다시 해 주세요.'
   if (/operation-not-allowed|configuration-not-found/.test(code)) return 'Firebase의 Authentication에서 이메일/비밀번호 로그인을 켜 주세요.'
-  if (/permission/i.test(code + message) && !config.emulator) return `코드는 맞지만 데이터베이스가 막고 있습니다. Firebase의 Realtime Database 규칙에 적힌 이메일이 ${config.adminEmail}인지 확인해 주세요.`
-  return '관리자 코드가 맞지 않습니다.'
+  if (/permission/i.test(code + message) && !config.emulator) return `로그인은 됐지만 데이터베이스가 막고 있습니다. Firebase의 Realtime Database 규칙에 적힌 이메일이 ${config.adminEmail}인지 확인해 주세요.`
+  return '이메일 또는 비밀번호가 맞지 않습니다.'
 }
 
 const TEMPLATE = `\\documentclass{article}

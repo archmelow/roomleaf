@@ -7,7 +7,7 @@ window.ROOMLEAF = {
     projectId: 'roomleaf',
     appId: '1:238789185453:web:daccf2ebfd679b264a1b24',
   },
-  adminEmail: 'admin@archmelow.github.io', // the admin code is this account's password
+  adminEmail: 'admin@archmelow.github.io', // the one account that can create and list rooms
   sourceUrl: 'https://github.com/archmelow/roomleaf', // AGPL: link to the repository holding this site's source code
   texPack: 'texlive',
 }

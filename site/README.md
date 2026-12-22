@@ -20,7 +20,7 @@ Overleaf's editor as a static site: one room per paper, joined with a room code.
 
 1. Firebase console: create a project (free Spark plan) and a Realtime Database in locked mode; paste in
    `database.rules.json`.
-2. Authentication > Email/Password: enable it, and add the user `admin@archmelow.github.io`. Its password is the admin code.
+2. Authentication > Email/Password: enable it, and add the user `admin@archmelow.github.io`. Its password is the admin password.
    Do this before publishing the site.
 3. Project settings > web app: copy the configuration into `static/config.js` and into `tools/config.json`
    (`{"firebase": {...}, "adminEmail": "admin@archmelow.github.io"}`).
@@ -34,8 +34,8 @@ Overleaf's editor as a static site: one room per paper, joined with a room code.
     node tools/roomleaf.mjs rm CODE PATH             # delete a file for everybody
     node tools/roomleaf.mjs pull CODE DIR            # or work apart, then
     node tools/roomleaf.mjs push CODE DIR [--delete] # merge local edits back
-    ROOMLEAF_ADMIN=<admin code> node tools/roomleaf.mjs list
-    ROOMLEAF_ADMIN=<admin code> node tools/roomleaf.mjs create "Paper name" [DIR]
+    ROOMLEAF_ADMIN=<admin password> node tools/roomleaf.mjs list
+    ROOMLEAF_ADMIN=<admin password> node tools/roomleaf.mjs create "Paper name" [DIR]
 
 ## Opening quickly
 
