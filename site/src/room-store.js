@@ -9,6 +9,7 @@
 //   last      {build, root, compiler, source, n, files}   the latest PDF, shown on opening
 //   pdfs/$build/$i    base64 pieces of its zip
 //   chat/$push        {uid, name, text, t}
+//   agent             {autopilot, status}
 //   presence/$client  {uid, name, doc, row, column}
 //
 // The room code is the path, and the rules forbid listing `rooms`, so knowing
@@ -249,6 +250,15 @@ export class RoomStore {
       onChildRemoved(r, s => onGone(s.key)),
     ]
     return () => stops.forEach(stop => stop())
+  }
+
+  // agent/{autopilot: {by, goal, t}, status: {state, text, t}}: how Claude and the page talk
+  setAgent(values) {
+    return update(this.ref('agent'), values)
+  }
+
+  watchAgent(key, cb) {
+    return onValue(this.ref(`agent/${key}`), s => cb(s.val()))
   }
 
   async getChat() {

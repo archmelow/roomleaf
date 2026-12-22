@@ -3,7 +3,7 @@
     ".read": false,
     ".write": false,
     "index": {
-      ".read": "auth != null && auth.token.email === 'admin@archmelow.github.io'",
+      ".read": "auth != null && (auth.token.email === 'admin@archmelow.github.io' || auth.uid === 'ql1voWDZFDgRlmS1g6m2ttrtoh23')",
       ".write": "auth != null && auth.token.email === 'admin@archmelow.github.io'",
       "$code": { ".write": "auth != null && auth.uid === 'ql1voWDZFDgRlmS1g6m2ttrtoh23' && !data.exists()" }
     },

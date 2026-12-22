@@ -38,7 +38,12 @@ Overleaf's editor as a static site: one room per paper, joined with a room code.
     node tools/roomleaf.mjs create paper.zip|DIR ["Paper name"]   # a new room from a project; prints its code
 
 `create` uses an account of its own (`~/.config/roomleaf/agent.json`: `{"email", "password"}`), whose uid is in
-`database.rules.json`. It can only add rooms: not list, change or delete those of others without their code.
+`database.rules.json`. It may list the rooms and add new ones, but not delete them.
+
+`node tools/roomleaf.mjs serve DIR` keeps Claude in every room (it needs the `claude` command, logged in). It answers the
+chat, asks before decisions that belong to the authors and then waits, and writes on its own while Autopilot is on. It has
+file tools only, confined to the paper of that room (`src/agent.js`). "되돌리기" takes back what a flight wrote (`src/undo.js`).
+Anybody with a room's code can chat, and so uses the Claude plan of whoever runs `serve`.
 
 The admin logs in once and gets Overleaf's project list (`projects.html`) with every room; upload a zip there to make one.
 Overleaf's own files are changed only as in `overleaf.patch`; apply it before the webpack build.

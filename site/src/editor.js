@@ -4,6 +4,7 @@ import { Backend } from './backend.js'
 import { base, setMeta, overallThemes, userSettings, exposedSettings, startServiceWorker, saveResponse, addScript } from './page.js'
 import { adminSession, looksLikeAdmin } from './admin.js'
 import { changeCode } from './import.js'
+import { addAutopilot } from './autopilot.js'
 import { Engine } from './engine.js'
 import BUILD from 'roomleaf:build' // file names of the compiled Overleaf editor
 
@@ -140,6 +141,7 @@ async function main() {
   }
   window.addEventListener('pagehide', () => store.clearPresence(backend.publicId))
   backend.start()
+  addAutopilot(store, me)
   for (const src of BUILD.scripts) addScript(src)
 }
 

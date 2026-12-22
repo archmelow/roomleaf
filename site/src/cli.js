@@ -8,6 +8,7 @@ import { getAuth, signInWithEmailAndPassword } from 'firebase/auth'
 import { unzipSync } from 'fflate'
 import { RoomStore, newId, sha1 } from './room-store.js'
 import { createRoom, tidy, unzip } from './import.js'
+import { attend, serve } from './agent.js'
 import text from './ot-text.js'
 import { normaliseCode, prettyCode } from './connect.js'
 
@@ -162,9 +163,8 @@ async function push(store, dir, { deleteMissing = false } = {}) {
 // Being in the room: DIR mirrors it both ways, as it happens, until stopped.
 // Edits by others appear in the files; saving a file sends the change at once.
 // Prints one line per chat message and arrival, so an agent can react to them.
-async function live(store, db, dir) {
+async function live(store, db, dir, { say = line => console.log(line), onChat } = {}) {
   const me = `P_claude_${newId().slice(0, 8)}`
-  const say = line => console.log(line)
   const base = new Map() // document id -> {path, v, text} as last written to disk
   const listening = new Set()
   const tree = await store.getTree()
@@ -286,7 +286,7 @@ async function live(store, db, dir) {
     }
   }
 
-  setInterval(() => enqueue(async () => {
+  const scan = async () => {
     const byPath = new Map([...base].map(([id, known]) => [known.path, id]))
     for (const p of localFiles(dir)) {
       const now = stamp(p)
@@ -297,7 +297,8 @@ async function live(store, db, dir) {
       else await sendNew(p)
       stamps.set(p, now)
     }
-  }), 250)
+  }
+  setInterval(() => enqueue(scan), 250)
 
   store.watchTree(tree, (id, now) => {
     if (now) tree[id] = now
@@ -309,28 +310,36 @@ async function live(store, db, dir) {
   store.watchPresence(
     (id, p) => { if (id !== me && !people.has(id)) { people.set(id, p.name); say(`[joined] ${p.name}`) } },
     id => { if (people.has(id)) { say(`[left] ${people.get(id)}`); people.delete(id) } })
-  store.watchChat(m => { if (m.uid !== 'claude') say(`[chat] ${m.name}: ${m.text}`) })
+  store.watchChat(m => { if (m.uid !== 'claude') (onChat || (() => say(`[chat] ${m.name}: ${m.text}`)))(m) })
   say(`[live] in the room; files are in ${dir}`)
-  await new Promise(resolve => { process.once('SIGTERM', resolve); process.once('SIGINT', resolve) })
-  await queue
-  await store.clearPresence(me)
+  return {
+    // resolves when everything saved so far is in the room
+    flush: async () => { await new Promise(r => setTimeout(r, 200)); enqueue(scan); await queue },
+    closed: new Promise(resolve => { process.once('SIGTERM', resolve); process.once('SIGINT', resolve) }).then(async () => {
+      await queue
+      await store.clearPresence(me)
+    }),
+  }
 }
 
 async function main() {
   const [command, ...args] = process.argv.slice(2)
   const config = JSON.parse(fs.readFileSync(process.env.ROOMLEAF_CONFIG || path.join(import.meta.dirname, 'config.json')))
+  const agent = command === 'create' || command === 'serve'
   const app = initializeApp(config.firebase)
   const db = getDatabase(app)
-  if (config.emulator) connectDatabaseEmulator(db, config.emulator.host, config.emulator.port, process.env.ROOMLEAF_ADMIN ? { mockUserToken: 'owner' } : command === 'create' ? { mockUserToken: { sub: config.emulator.agentUid } } : {})
+  if (config.emulator) connectDatabaseEmulator(db, config.emulator.host, config.emulator.port, process.env.ROOMLEAF_ADMIN ? { mockUserToken: 'owner' } : agent ? { mockUserToken: { sub: config.emulator.agentUid } } : {})
   else if (process.env.ROOMLEAF_ADMIN) await signInWithEmailAndPassword(getAuth(app), config.adminEmail, process.env.ROOMLEAF_ADMIN)
-  else if (command === 'create') { // with the agent's account, which may only add rooms
+  else if (agent) { // with the agent's account, which may list and add rooms
     const { email, password } = JSON.parse(fs.readFileSync(process.env.ROOMLEAF_AGENT || path.join(os.homedir(), '.config/roomleaf/agent.json')))
     await signInWithEmailAndPassword(getAuth(app), email, password)
   }
   const store = code => new RoomStore(db, normaliseCode(code))
   if (command === 'pull') await pull(store(args[0]), args[1])
   else if (command === 'push') await push(store(args[0]), args[1], { deleteMissing: args.includes('--delete') })
-  else if (command === 'live') await live(store(args[0]), db, args[1])
+  else if (command === 'live') await (await live(store(args[0]), db, args[1])).closed
+  else if (command === 'attend') await attend({ store: store(args[0]), dir: args[1], live: (dir, options) => live(store(args[0]), db, dir, options) })
+  else if (command === 'serve') await serve({ db, dir: args[0] })
   else if (command === 'say') await store(args[0]).addChat({ uid: 'claude', name: 'Claude', text: args.slice(1).join(' '), src: 'claude' })
   else if (command === 'chat') for (const m of (await store(args[0]).getChat()).slice(-30)) console.log(`${m.name}: ${m.text}`)
   else if (command === 'rm') {
@@ -361,7 +370,7 @@ async function main() {
     })
     console.log(`"${room.name}": ${room.total} files, main file ${room.root}`)
     console.log('room code:', prettyCode(room.code))
-  } else console.log('usage: roomleaf live CODE DIR | say CODE TEXT | chat CODE | pdf CODE DIR | rm CODE PATH | pull|push CODE DIR [--delete] | list | create ZIP|DIR [NAME]   (list needs ROOMLEAF_ADMIN)')
+  } else console.log('usage: roomleaf serve DIR | live CODE DIR | say CODE TEXT | chat CODE | pdf CODE DIR | rm CODE PATH | pull|push CODE DIR [--delete] | list | create ZIP|DIR [NAME]   (list needs ROOMLEAF_ADMIN)')
   goOffline(db)
 }
 main().then(() => process.exit(0), e => { console.error(e.message); process.exit(1) })

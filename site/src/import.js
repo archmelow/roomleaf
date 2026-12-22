@@ -102,7 +102,7 @@ export const deleteRoom = (db, code) => update(ref(db), { [`rooms/${code}`]: nul
 
 // A room under a new code. Everything but the traces of people being in it.
 export async function copyRoom(db, code, { name } = {}) {
-  const { blobs, presence, last, pdfs, chat, ...rest } = (await get(ref(db, `rooms/${code}`))).val()
+  const { blobs, presence, agent, last, pdfs, chat, ...rest } = (await get(ref(db, `rooms/${code}`))).val()
   const next = newCode()
   const created = Date.now()
   if (name) rest.meta = { ...rest.meta, name, created, updated: created }
