@@ -9,6 +9,7 @@ let db = null
 const database = () => (db ||= connect().db)
 
 $('name').value = whoAmI().name
+$('admin-email').textContent = config.adminEmail
 if (config.sourceUrl) Object.assign($('source'), { href: config.sourceUrl, hidden: false })
 const fromLink = normaliseCode(location.hash)
 if (fromLink) $('code').value = prettyCode(fromLink)
@@ -37,13 +38,21 @@ $('admin-form').addEventListener('submit', async event => {
       await signInWithEmailAndPassword(getAuth(), config.adminEmail, code)
     }
     await listRooms()
-    $('admin-form').hidden = true
+    $('admin-form').hidden = $('admin-help').hidden = true
     $('admin-panel').hidden = false
   } catch (error) {
     console.error(error)
-    $('admin-error').textContent = /network/.test(error.code) ? '연결할 수 없습니다.' : '관리자 코드가 맞지 않습니다.'
+    $('admin-error').textContent = adminError(error)
   }
 })
+
+function adminError({ code = '', message = '' }) {
+  if (/network/.test(code)) return '연결할 수 없습니다. 인터넷 연결을 확인해 주세요.'
+  if (/too-many-requests/.test(code)) return '여러 번 틀려서 잠시 막혔습니다. 몇 분 뒤에 다시 해 주세요.'
+  if (/operation-not-allowed|configuration-not-found/.test(code)) return 'Firebase의 Authentication에서 이메일/비밀번호 로그인을 켜 주세요.'
+  if (/permission/i.test(code + message) && !config.emulator) return `코드는 맞지만 데이터베이스가 막고 있습니다. Firebase의 Realtime Database 규칙에 적힌 이메일이 ${config.adminEmail}인지 확인해 주세요.`
+  return '관리자 코드가 맞지 않습니다.'
+}
 
 const TEMPLATE = `\\documentclass{article}
 \\usepackage{graphicx}

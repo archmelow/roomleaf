@@ -1,15 +1,15 @@
-import{createRequire}from'node:module';const require=createRequire(import.meta.url);
+import{createRequire as makeRequire}from'node:module';const require=makeRequire(import.meta.url);
 var __create = Object.create;
 var __defProp = Object.defineProperty;
 var __getOwnPropDesc = Object.getOwnPropertyDescriptor;
 var __getOwnPropNames = Object.getOwnPropertyNames;
 var __getProtoOf = Object.getPrototypeOf;
 var __hasOwnProp = Object.prototype.hasOwnProperty;
-var __require = /* @__PURE__ */ ((x) => typeof require !== "undefined" ? require : typeof Proxy !== "undefined" ? new Proxy(x, {
+var __require = /* @__PURE__ */ ((x2) => typeof require !== "undefined" ? require : typeof Proxy !== "undefined" ? new Proxy(x2, {
   get: (a, b) => (typeof require !== "undefined" ? require : a)[b]
-}) : x)(function(x) {
+}) : x2)(function(x2) {
   if (typeof require !== "undefined") return require.apply(this, arguments);
-  throw Error('Dynamic require of "' + x + '" is not supported');
+  throw Error('Dynamic require of "' + x2 + '" is not supported');
 });
 var __commonJS = (cb, mod) => function __require2() {
   try {
@@ -172,8 +172,8 @@ var require_parser = __commonJS({
     };
     Offers.prototype.eachOffer = function(callback, context) {
       var list = this._inOrder;
-      for (var i = 0, n = list.length; i < n; i++)
-        callback.call(context, list[i].name, list[i].params);
+      for (var i2 = 0, n = list.length; i2 < n; i2++)
+        callback.call(context, list[i2].name, list[i2].params);
     };
     Offers.prototype.byName = function(name5) {
       return this._byName[name5] || [];
@@ -266,11 +266,11 @@ var require_functor = __commonJS({
         this._stop();
         return this._flushQueue();
       }
-      var handler = function(err, msg) {
+      var handler = function(err2, msg) {
         if (!(called ^ (called = true))) return;
-        if (err) {
+        if (err2) {
           self2._stop();
-          record.error = err;
+          record.error = err2;
           record.message = null;
         } else {
           record.message = msg;
@@ -280,8 +280,8 @@ var require_functor = __commonJS({
       };
       try {
         this._session[this._method](message, handler);
-      } catch (err) {
-        handler(err);
+      } catch (err2) {
+        handler(err2);
       }
     };
     Functor.prototype._stop = function() {
@@ -367,9 +367,9 @@ var require_cell = __commonJS({
       return this._closed;
     };
     Cell.prototype._exec = function(direction, error2, message, callback, context) {
-      this._functors[direction].call(error2, message, function(err, msg) {
-        if (err) err.message = this._ext.name + ": " + err.message;
-        callback.call(context, err, msg);
+      this._functors[direction].call(error2, message, function(err2, msg) {
+        if (err2) err2.message = this._ext.name + ": " + err2.message;
+        callback.call(context, err2, msg);
         this._doClose();
       }, this);
     };
@@ -419,9 +419,9 @@ var require_pipeline = __commonJS({
       while (n--) cells[n].pending(direction);
       var pipe = function(index, error2, msg) {
         if (index === end) return callback.call(context, error2, msg);
-        cells[index][direction](error2, msg, function(err, m) {
-          if (err) self2._stopped[direction] = true;
-          pipe(index + step, err, m);
+        cells[index][direction](error2, msg, function(err2, m) {
+          if (err2) self2._stopped[direction] = true;
+          pipe(index + step, err2, m);
         });
       };
       pipe(start, null, message);
@@ -518,8 +518,8 @@ var require_websocket_extensions = __commonJS({
       validFrameRsv: function(frame) {
         var allowed = { rsv1: false, rsv2: false, rsv3: false }, ext;
         if (Extensions.MESSAGE_OPCODES.indexOf(frame.opcode) >= 0) {
-          for (var i = 0, n = this._sessions.length; i < n; i++) {
-            ext = this._sessions[i][0];
+          for (var i2 = 0, n = this._sessions.length; i2 < n; i2++) {
+            ext = this._sessions[i2][0];
             allowed.rsv1 = allowed.rsv1 || ext.rsv1;
             allowed.rsv2 = allowed.rsv2 || ext.rsv2;
             allowed.rsv3 = allowed.rsv3 || ext.rsv3;
@@ -685,9 +685,9 @@ var require_stream_reader = __commonJS({
     };
     StreamReader.prototype._readInto = function(output) {
       var length = output.length, remain = length, dropped = 0, buffer, n;
-      for (var i = 0; i < this._queue.length; i++) {
+      for (var i2 = 0; i2 < this._queue.length; i2++) {
         if (remain === 0) break;
-        buffer = this._queue[i];
+        buffer = this._queue[i2];
         n = Math.min(remain, buffer.length - this._offset);
         buffer.copy(output, length - remain, this._offset, this._offset + n);
         remain -= n;
@@ -987,12 +987,12 @@ var require_http_parser = __commonJS({
             break;
           }
         }
-      } catch (err) {
+      } catch (err2) {
         if (this.isUserCall) {
-          throw err;
+          throw err2;
         }
         this.hadError = true;
-        return err;
+        return err2;
       }
       this.chunk = null;
       length = this.offset - start;
@@ -1036,14 +1036,14 @@ var require_http_parser = __commonJS({
     };
     HTTPParser.prototype.consumeLine = function() {
       var end = this.end, chunk = this.chunk;
-      for (var i = this.offset; i < end; i++) {
-        if (chunk[i] === 10) {
-          var line = this.line + chunk.toString(HTTPParser.encoding, this.offset, i);
+      for (var i2 = this.offset; i2 < end; i2++) {
+        if (chunk[i2] === 10) {
+          var line = this.line + chunk.toString(HTTPParser.encoding, this.offset, i2);
           if (line.charAt(line.length - 1) === "\r") {
             line = line.substr(0, line.length - 1);
           }
           this.line = "";
-          this.offset = i + 1;
+          this.offset = i2 + 1;
           return line;
         }
       }
@@ -1136,13 +1136,13 @@ var require_http_parser = __commonJS({
         var hasContentLength = false;
         var currentContentLengthValue;
         var hasUpgradeHeader = false;
-        for (var i = 0; i < headers.length; i += 2) {
-          switch (headers[i].toLowerCase()) {
+        for (var i2 = 0; i2 < headers.length; i2 += 2) {
+          switch (headers[i2].toLowerCase()) {
             case "transfer-encoding":
-              this.isChunked = headers[i + 1].toLowerCase() === "chunked";
+              this.isChunked = headers[i2 + 1].toLowerCase() === "chunked";
               break;
             case "content-length":
-              currentContentLengthValue = +headers[i + 1];
+              currentContentLengthValue = +headers[i2 + 1];
               if (hasContentLength) {
                 if (currentContentLengthValue !== this.body_bytes) {
                   throw parseErrorCode("HPE_UNEXPECTED_CONTENT_LENGTH");
@@ -1153,7 +1153,7 @@ var require_http_parser = __commonJS({
               }
               break;
             case "connection":
-              this.connection += headers[i + 1].toLowerCase();
+              this.connection += headers[i2 + 1].toLowerCase();
               break;
             case "upgrade":
               hasUpgradeHeader = true;
@@ -1276,9 +1276,9 @@ var require_http_parser = __commonJS({
       });
     });
     function parseErrorCode(code) {
-      var err = new Error("Parse Error");
-      err.code = code;
-      return err;
+      var err2 = new Error("Parse Error");
+      err2.code = code;
+      return err2;
     }
   }
 });
@@ -1321,9 +1321,9 @@ var require_http_parser2 = __commonJS({
         self2.statusCode = statusCode;
         self2.url = pathname;
         if (!headers) return;
-        for (var i = 0, n = headers.length, key, value; i < n; i += 2) {
-          key = headers[i].toLowerCase();
-          value = headers[i + 1];
+        for (var i2 = 0, n = headers.length, key, value; i2 < n; i2 += 2) {
+          key = headers[i2].toLowerCase();
+          value = headers[i2 + 1];
           if (self2.headers.hasOwnProperty(key))
             self2.headers[key] += ", " + value;
           else
@@ -1497,8 +1497,8 @@ var require_hybi = __commonJS({
     Hybi.mask = function(payload, mask, offset) {
       if (!mask || mask.length === 0) return payload;
       offset = offset || 0;
-      for (var i = 0, n = payload.length - offset; i < n; i++) {
-        payload[offset + i] = payload[offset + i] ^ mask[i % 4];
+      for (var i2 = 0, n = payload.length - offset; i2 < n; i2++) {
+        payload[offset + i2] = payload[offset + i2] ^ mask[i2 % 4];
       }
       return payload;
     };
@@ -3206,15 +3206,15 @@ var assertionError = function(message) {
 var stringToByteArray$1 = function(str) {
   const out = [];
   let p = 0;
-  for (let i = 0; i < str.length; i++) {
-    let c = str.charCodeAt(i);
+  for (let i2 = 0; i2 < str.length; i2++) {
+    let c = str.charCodeAt(i2);
     if (c < 128) {
       out[p++] = c;
     } else if (c < 2048) {
       out[p++] = c >> 6 | 192;
       out[p++] = c & 63 | 128;
-    } else if ((c & 64512) === 55296 && i + 1 < str.length && (str.charCodeAt(i + 1) & 64512) === 56320) {
-      c = 65536 + ((c & 1023) << 10) + (str.charCodeAt(++i) & 1023);
+    } else if ((c & 64512) === 55296 && i2 + 1 < str.length && (str.charCodeAt(i2 + 1) & 64512) === 56320) {
+      c = 65536 + ((c & 1023) << 10) + (str.charCodeAt(++i2) & 1023);
       out[p++] = c >> 18 | 240;
       out[p++] = c >> 12 & 63 | 128;
       out[p++] = c >> 6 & 63 | 128;
@@ -3312,12 +3312,12 @@ var base64 = {
     this.init_();
     const byteToCharMap = webSafe ? this.byteToCharMapWebSafe_ : this.byteToCharMap_;
     const output = [];
-    for (let i = 0; i < input.length; i += 3) {
-      const byte1 = input[i];
-      const haveByte2 = i + 1 < input.length;
-      const byte2 = haveByte2 ? input[i + 1] : 0;
-      const haveByte3 = i + 2 < input.length;
-      const byte3 = haveByte3 ? input[i + 2] : 0;
+    for (let i2 = 0; i2 < input.length; i2 += 3) {
+      const byte1 = input[i2];
+      const haveByte2 = i2 + 1 < input.length;
+      const byte2 = haveByte2 ? input[i2 + 1] : 0;
+      const haveByte3 = i2 + 2 < input.length;
+      const byte3 = haveByte3 ? input[i2 + 2] : 0;
       const outByte1 = byte1 >> 2;
       const outByte2 = (byte1 & 3) << 4 | byte2 >> 4;
       let outByte3 = (byte2 & 15) << 2 | byte3 >> 6;
@@ -3379,17 +3379,17 @@ var base64 = {
     this.init_();
     const charToByteMap = webSafe ? this.charToByteMapWebSafe_ : this.charToByteMap_;
     const output = [];
-    for (let i = 0; i < input.length; ) {
-      const byte1 = charToByteMap[input.charAt(i++)];
-      const haveByte2 = i < input.length;
-      const byte2 = haveByte2 ? charToByteMap[input.charAt(i)] : 0;
-      ++i;
-      const haveByte3 = i < input.length;
-      const byte3 = haveByte3 ? charToByteMap[input.charAt(i)] : 64;
-      ++i;
-      const haveByte4 = i < input.length;
-      const byte4 = haveByte4 ? charToByteMap[input.charAt(i)] : 64;
-      ++i;
+    for (let i2 = 0; i2 < input.length; ) {
+      const byte1 = charToByteMap[input.charAt(i2++)];
+      const haveByte2 = i2 < input.length;
+      const byte2 = haveByte2 ? charToByteMap[input.charAt(i2)] : 0;
+      ++i2;
+      const haveByte3 = i2 < input.length;
+      const byte3 = haveByte3 ? charToByteMap[input.charAt(i2)] : 64;
+      ++i2;
+      const haveByte4 = i2 < input.length;
+      const byte4 = haveByte4 ? charToByteMap[input.charAt(i2)] : 64;
+      ++i2;
       if (byte1 == null || byte2 == null || byte3 == null || byte4 == null) {
         throw new DecodeBase64StringError();
       }
@@ -3417,14 +3417,14 @@ var base64 = {
       this.charToByteMap_ = {};
       this.byteToCharMapWebSafe_ = {};
       this.charToByteMapWebSafe_ = {};
-      for (let i = 0; i < this.ENCODED_VALS.length; i++) {
-        this.byteToCharMap_[i] = this.ENCODED_VALS.charAt(i);
-        this.charToByteMap_[this.byteToCharMap_[i]] = i;
-        this.byteToCharMapWebSafe_[i] = this.ENCODED_VALS_WEBSAFE.charAt(i);
-        this.charToByteMapWebSafe_[this.byteToCharMapWebSafe_[i]] = i;
-        if (i >= this.ENCODED_VALS_BASE.length) {
-          this.charToByteMap_[this.ENCODED_VALS_WEBSAFE.charAt(i)] = i;
-          this.charToByteMapWebSafe_[this.ENCODED_VALS.charAt(i)] = i;
+      for (let i2 = 0; i2 < this.ENCODED_VALS.length; i2++) {
+        this.byteToCharMap_[i2] = this.ENCODED_VALS.charAt(i2);
+        this.charToByteMap_[this.byteToCharMap_[i2]] = i2;
+        this.byteToCharMapWebSafe_[i2] = this.ENCODED_VALS_WEBSAFE.charAt(i2);
+        this.charToByteMapWebSafe_[this.byteToCharMapWebSafe_[i2]] = i2;
+        if (i2 >= this.ENCODED_VALS_BASE.length) {
+          this.charToByteMap_[this.ENCODED_VALS_WEBSAFE.charAt(i2)] = i2;
+          this.charToByteMapWebSafe_[this.ENCODED_VALS.charAt(i2)] = i2;
         }
       }
     }
@@ -3909,8 +3909,8 @@ var Sha1 = class {
     this.total_ = 0;
     this.blockSize = 512 / 8;
     this.pad_[0] = 128;
-    for (let i = 1; i < this.blockSize; ++i) {
-      this.pad_[i] = 0;
+    for (let i2 = 1; i2 < this.blockSize; ++i2) {
+      this.pad_[i2] = 0;
     }
     this.reset();
   }
@@ -3935,19 +3935,19 @@ var Sha1 = class {
     }
     const W = this.W_;
     if (typeof buf === "string") {
-      for (let i = 0; i < 16; i++) {
-        W[i] = buf.charCodeAt(offset) << 24 | buf.charCodeAt(offset + 1) << 16 | buf.charCodeAt(offset + 2) << 8 | buf.charCodeAt(offset + 3);
+      for (let i2 = 0; i2 < 16; i2++) {
+        W[i2] = buf.charCodeAt(offset) << 24 | buf.charCodeAt(offset + 1) << 16 | buf.charCodeAt(offset + 2) << 8 | buf.charCodeAt(offset + 3);
         offset += 4;
       }
     } else {
-      for (let i = 0; i < 16; i++) {
-        W[i] = buf[offset] << 24 | buf[offset + 1] << 16 | buf[offset + 2] << 8 | buf[offset + 3];
+      for (let i2 = 0; i2 < 16; i2++) {
+        W[i2] = buf[offset] << 24 | buf[offset + 1] << 16 | buf[offset + 2] << 8 | buf[offset + 3];
         offset += 4;
       }
     }
-    for (let i = 16; i < 80; i++) {
-      const t = W[i - 3] ^ W[i - 8] ^ W[i - 14] ^ W[i - 16];
-      W[i] = (t << 1 | t >>> 31) & 4294967295;
+    for (let i2 = 16; i2 < 80; i2++) {
+      const t = W[i2 - 3] ^ W[i2 - 8] ^ W[i2 - 14] ^ W[i2 - 16];
+      W[i2] = (t << 1 | t >>> 31) & 4294967295;
     }
     let a = this.chain_[0];
     let b = this.chain_[1];
@@ -3955,9 +3955,9 @@ var Sha1 = class {
     let d = this.chain_[3];
     let e = this.chain_[4];
     let f, k;
-    for (let i = 0; i < 80; i++) {
-      if (i < 40) {
-        if (i < 20) {
+    for (let i2 = 0; i2 < 80; i2++) {
+      if (i2 < 40) {
+        if (i2 < 20) {
           f = d ^ b & (c ^ d);
           k = 1518500249;
         } else {
@@ -3965,7 +3965,7 @@ var Sha1 = class {
           k = 1859775393;
         }
       } else {
-        if (i < 60) {
+        if (i2 < 60) {
           f = b & c | d & (b | c);
           k = 2400959708;
         } else {
@@ -3973,7 +3973,7 @@ var Sha1 = class {
           k = 3395469782;
         }
       }
-      const t = (a << 5 | a >>> 27) + f + e + k + W[i] & 4294967295;
+      const t = (a << 5 | a >>> 27) + f + e + k + W[i2] & 4294967295;
       e = d;
       d = c;
       c = (b << 30 | b >>> 2) & 4294967295;
@@ -4040,15 +4040,15 @@ var Sha1 = class {
     } else {
       this.update(this.pad_, this.blockSize - (this.inbuf_ - 56));
     }
-    for (let i = this.blockSize - 1; i >= 56; i--) {
-      this.buf_[i] = totalBits & 255;
+    for (let i2 = this.blockSize - 1; i2 >= 56; i2--) {
+      this.buf_[i2] = totalBits & 255;
       totalBits /= 256;
     }
     this.compress_(this.buf_);
     let n = 0;
-    for (let i = 0; i < 5; i++) {
+    for (let i2 = 0; i2 < 5; i2++) {
       for (let j = 24; j >= 0; j -= 8) {
-        digest[n] = this.chain_[i] >> j & 255;
+        digest[n] = this.chain_[i2] >> j & 255;
         ++n;
       }
     }
@@ -4147,11 +4147,11 @@ var ObserverProxy = class {
   }
   // Unsubscribe is synchronous - we guarantee that no events are sent to
   // any unsubscribed Observer.
-  unsubscribeOne(i) {
-    if (this.observers === void 0 || this.observers[i] === void 0) {
+  unsubscribeOne(i2) {
+    if (this.observers === void 0 || this.observers[i2] === void 0) {
       return;
     }
-    delete this.observers[i];
+    delete this.observers[i2];
     this.observerCount -= 1;
     if (this.observerCount === 0 && this.onNoObservers !== void 0) {
       this.onNoObservers(this);
@@ -4161,18 +4161,18 @@ var ObserverProxy = class {
     if (this.finalized) {
       return;
     }
-    for (let i = 0; i < this.observers.length; i++) {
-      this.sendOne(i, fn);
+    for (let i2 = 0; i2 < this.observers.length; i2++) {
+      this.sendOne(i2, fn);
     }
   }
   // Call the Observer via one of it's callback function. We are careful to
   // confirm that the observe has not been unsubscribed since this asynchronous
   // function had been queued.
-  sendOne(i, fn) {
+  sendOne(i2, fn) {
     this.task.then(() => {
-      if (this.observers !== void 0 && this.observers[i] !== void 0) {
+      if (this.observers !== void 0 && this.observers[i2] !== void 0) {
         try {
-          fn(this.observers[i]);
+          fn(this.observers[i2]);
         } catch (e) {
           if (typeof console !== "undefined" && console.error) {
             console.error(e);
@@ -4181,13 +4181,13 @@ var ObserverProxy = class {
       }
     });
   }
-  close(err) {
+  close(err2) {
     if (this.finalized) {
       return;
     }
     this.finalized = true;
-    if (err !== void 0) {
-      this.finalError = err;
+    if (err2 !== void 0) {
+      this.finalError = err2;
     }
     this.task.then(() => {
       this.observers = void 0;
@@ -4214,13 +4214,13 @@ function errorPrefix(fnName, argName) {
 var stringToByteArray = function(str) {
   const out = [];
   let p = 0;
-  for (let i = 0; i < str.length; i++) {
-    let c = str.charCodeAt(i);
+  for (let i2 = 0; i2 < str.length; i2++) {
+    let c = str.charCodeAt(i2);
     if (c >= 55296 && c <= 56319) {
       const high = c - 55296;
-      i++;
-      assert(i < str.length, "Surrogate pair missing trail surrogate.");
-      const low = str.charCodeAt(i) - 56320;
+      i2++;
+      assert(i2 < str.length, "Surrogate pair missing trail surrogate.");
+      const low = str.charCodeAt(i2) - 56320;
       c = 65536 + (high << 10) + low;
     }
     if (c < 128) {
@@ -4243,15 +4243,15 @@ var stringToByteArray = function(str) {
 };
 var stringLength = function(str) {
   let p = 0;
-  for (let i = 0; i < str.length; i++) {
-    const c = str.charCodeAt(i);
+  for (let i2 = 0; i2 < str.length; i2++) {
+    const c = str.charCodeAt(i2);
     if (c < 128) {
       p++;
     } else if (c < 2048) {
       p += 2;
     } else if (c >= 55296 && c <= 56319) {
       p += 4;
-      i++;
+      i2++;
     } else {
       p += 3;
     }
@@ -5469,10 +5469,10 @@ function getEarliestHeartbeatIdx(heartbeats) {
   }
   let earliestHeartbeatIdx = 0;
   let earliestHeartbeatDate = heartbeats[0].date;
-  for (let i = 1; i < heartbeats.length; i++) {
-    if (heartbeats[i].date < earliestHeartbeatDate) {
-      earliestHeartbeatDate = heartbeats[i].date;
-      earliestHeartbeatIdx = i;
+  for (let i2 = 1; i2 < heartbeats.length; i2++) {
+    if (heartbeats[i2].date < earliestHeartbeatDate) {
+      earliestHeartbeatDate = heartbeats[i2].date;
+      earliestHeartbeatIdx = i2;
     }
   }
   return earliestHeartbeatIdx;
@@ -5606,8 +5606,8 @@ var sha1 = function(str) {
 };
 var buildLogMessage_ = function(...varArgs) {
   let message = "";
-  for (let i = 0; i < varArgs.length; i++) {
-    const arg = varArgs[i];
+  for (let i2 = 0; i2 < varArgs.length; i2++) {
+    const arg = varArgs[i2];
     if (Array.isArray(arg) || arg && typeof arg === "object" && // eslint-disable-next-line @typescript-eslint/no-explicit-any
     typeof arg.length === "number") {
       message += buildLogMessage_.apply(null, arg);
@@ -5754,13 +5754,13 @@ var ObjectToUniqueKey = function(obj) {
   }
   keys.sort();
   let key = "{";
-  for (let i = 0; i < keys.length; i++) {
-    if (i !== 0) {
+  for (let i2 = 0; i2 < keys.length; i2++) {
+    if (i2 !== 0) {
       key += ",";
     }
-    key += stringify(keys[i]);
+    key += stringify(keys[i2]);
     key += ":";
-    key += ObjectToUniqueKey(obj[keys[i]]);
+    key += ObjectToUniqueKey(obj[keys[i2]]);
   }
   key += "}";
   return key;
@@ -5791,7 +5791,7 @@ var doubleToIEEE754String = function(v) {
   assert(!isInvalidJSONNumber(v), "Invalid JSON number");
   const ebits = 11, fbits = 52;
   const bias = (1 << ebits - 1) - 1;
-  let s, e, f, ln, i;
+  let s, e, f, ln, i2;
   if (v === 0) {
     e = 0;
     f = 0;
@@ -5808,21 +5808,21 @@ var doubleToIEEE754String = function(v) {
       f = Math.round(v / Math.pow(2, 1 - bias - fbits));
     }
   }
-  const bits = [];
-  for (i = fbits; i; i -= 1) {
-    bits.push(f % 2 ? 1 : 0);
+  const bits2 = [];
+  for (i2 = fbits; i2; i2 -= 1) {
+    bits2.push(f % 2 ? 1 : 0);
     f = Math.floor(f / 2);
   }
-  for (i = ebits; i; i -= 1) {
-    bits.push(e % 2 ? 1 : 0);
+  for (i2 = ebits; i2; i2 -= 1) {
+    bits2.push(e % 2 ? 1 : 0);
     e = Math.floor(e / 2);
   }
-  bits.push(s ? 1 : 0);
-  bits.reverse();
-  const str = bits.join("");
+  bits2.push(s ? 1 : 0);
+  bits2.reverse();
+  const str = bits2.join("");
   let hexByteString = "";
-  for (i = 0; i < 64; i += 8) {
-    let hexByte = parseInt(str.substr(i, 8), 2).toString(16);
+  for (i2 = 0; i2 < 64; i2 += 8) {
+    let hexByte = parseInt(str.substr(i2, 8), 2).toString(16);
     if (hexByte.length === 1) {
       hexByte = "0" + hexByte;
     }
@@ -6207,8 +6207,8 @@ var WebSocketConnection = class _WebSocketConnection {
     if (dataSegs.length > 1) {
       this.sendString_(String(dataSegs.length));
     }
-    for (let i = 0; i < dataSegs.length; i++) {
-      this.sendString_(dataSegs[i]);
+    for (let i2 = 0; i2 < dataSegs.length; i2++) {
+      this.sendString_(dataSegs[i2]);
     }
   }
   shutdown_() {
@@ -6413,10 +6413,10 @@ var PacketReceiver = class {
     while (this.pendingResponses[this.currentResponseNum]) {
       const toProcess = this.pendingResponses[this.currentResponseNum];
       delete this.pendingResponses[this.currentResponseNum];
-      for (let i = 0; i < toProcess.length; ++i) {
-        if (toProcess[i]) {
+      for (let i2 = 0; i2 < toProcess.length; ++i2) {
+        if (toProcess[i2]) {
           exceptionGuard(() => {
-            this.onMessage_(toProcess[i]);
+            this.onMessage_(toProcess[i2]);
           });
         }
       }
@@ -6645,8 +6645,8 @@ var BrowserPollConnection = class _BrowserPollConnection {
     this.stats_.incrementCounter("bytes_sent", dataStr.length);
     const base64data = base64Encode(dataStr);
     const dataSegs = splitStringBySize(base64data, MAX_PAYLOAD_SIZE);
-    for (let i = 0; i < dataSegs.length; i++) {
-      this.scriptTagHolder.enqueueSegment(this.curSegmentNum, dataSegs.length, dataSegs[i]);
+    for (let i2 = 0; i2 < dataSegs.length; i2++) {
+      this.scriptTagHolder.enqueueSegment(this.curSegmentNum, dataSegs.length, dataSegs[i2]);
       this.curSegmentNum++;
     }
   }
@@ -6796,13 +6796,13 @@ var FirebaseIFrameScriptHolder = class _FirebaseIFrameScriptHolder {
       urlParams[FIREBASE_LONGPOLL_SERIAL_PARAM] = this.currentSerial;
       let theURL = this.urlFn(urlParams);
       let curDataString = "";
-      let i = 0;
+      let i2 = 0;
       while (this.pendingSegs.length > 0) {
         const nextSeg = this.pendingSegs[0];
         if (nextSeg.d.length + SEG_HEADER_SIZE + curDataString.length <= MAX_URL_DATA_SIZE) {
           const theSeg = this.pendingSegs.shift();
-          curDataString = curDataString + "&" + FIREBASE_LONGPOLL_SEGMENT_NUM_PARAM + i + "=" + theSeg.seg + "&" + FIREBASE_LONGPOLL_SEGMENTS_IN_PACKET + i + "=" + theSeg.ts + "&" + FIREBASE_LONGPOLL_DATA_PARAM + i + "=" + theSeg.d;
-          i++;
+          curDataString = curDataString + "&" + FIREBASE_LONGPOLL_SEGMENT_NUM_PARAM + i2 + "=" + theSeg.seg + "&" + FIREBASE_LONGPOLL_SEGMENTS_IN_PACKET + i2 + "=" + theSeg.ts + "&" + FIREBASE_LONGPOLL_DATA_PARAM + i2 + "=" + theSeg.d;
+          i2++;
         } else {
           break;
         }
@@ -7154,8 +7154,8 @@ var Connection = class {
       } else if (cmd === END_TRANSMISSION) {
         this.log_("recvd end transmission on primary");
         this.rx_ = this.secondaryConn_;
-        for (let i = 0; i < this.pendingDataMessages.length; ++i) {
-          this.onDataMessage_(this.pendingDataMessages[i]);
+        for (let i2 = 0; i2 < this.pendingDataMessages.length; ++i2) {
+          this.onDataMessage_(this.pendingDataMessages[i2]);
         }
         this.pendingDataMessages = [];
         this.tryCleanupConnection();
@@ -7352,8 +7352,8 @@ var EventEmitter = class {
   trigger(eventType, ...varArgs) {
     if (Array.isArray(this.listeners_[eventType])) {
       const listeners = [...this.listeners_[eventType]];
-      for (let i = 0; i < listeners.length; i++) {
-        listeners[i].callback.apply(listeners[i].context, varArgs);
+      for (let i2 = 0; i2 < listeners.length; i2++) {
+        listeners[i2].callback.apply(listeners[i2].context, varArgs);
       }
     }
   }
@@ -7369,16 +7369,16 @@ var EventEmitter = class {
   off(eventType, callback, context) {
     this.validateEventType_(eventType);
     const listeners = this.listeners_[eventType] || [];
-    for (let i = 0; i < listeners.length; i++) {
-      if (listeners[i].callback === callback && (!context || context === listeners[i].context)) {
-        listeners.splice(i, 1);
+    for (let i2 = 0; i2 < listeners.length; i2++) {
+      if (listeners[i2].callback === callback && (!context || context === listeners[i2].context)) {
+        listeners.splice(i2, 1);
         return;
       }
     }
   }
   validateEventType_(eventType) {
-    assert(this.allowedEvents_.find((et) => {
-      return et === eventType;
+    assert(this.allowedEvents_.find((et2) => {
+      return et2 === eventType;
     }), "Unknown event: " + eventType);
   }
 };
@@ -7423,9 +7423,9 @@ var Path = class {
     if (pieceNum === void 0) {
       this.pieces_ = pathOrString.split("/");
       let copyTo = 0;
-      for (let i = 0; i < this.pieces_.length; i++) {
-        if (this.pieces_[i].length > 0) {
-          this.pieces_[copyTo] = this.pieces_[i];
+      for (let i2 = 0; i2 < this.pieces_.length; i2++) {
+        if (this.pieces_[i2].length > 0) {
+          this.pieces_[copyTo] = this.pieces_[i2];
           copyTo++;
         }
       }
@@ -7438,9 +7438,9 @@ var Path = class {
   }
   toString() {
     let pathString = "";
-    for (let i = this.pieceNum_; i < this.pieces_.length; i++) {
-      if (this.pieces_[i] !== "") {
-        pathString += "/" + this.pieces_[i];
+    for (let i2 = this.pieceNum_; i2 < this.pieces_.length; i2++) {
+      if (this.pieces_[i2] !== "") {
+        pathString += "/" + this.pieces_[i2];
       }
     }
     return pathString || "/";
@@ -7473,9 +7473,9 @@ function pathGetBack(path2) {
 }
 function pathToUrlEncodedString(path2) {
   let pathString = "";
-  for (let i = path2.pieceNum_; i < path2.pieces_.length; i++) {
-    if (path2.pieces_[i] !== "") {
-      pathString += "/" + encodeURIComponent(String(path2.pieces_[i]));
+  for (let i2 = path2.pieceNum_; i2 < path2.pieces_.length; i2++) {
+    if (path2.pieces_[i2] !== "") {
+      pathString += "/" + encodeURIComponent(String(path2.pieces_[i2]));
     }
   }
   return pathString || "/";
@@ -7488,25 +7488,25 @@ function pathParent(path2) {
     return null;
   }
   const pieces = [];
-  for (let i = path2.pieceNum_; i < path2.pieces_.length - 1; i++) {
-    pieces.push(path2.pieces_[i]);
+  for (let i2 = path2.pieceNum_; i2 < path2.pieces_.length - 1; i2++) {
+    pieces.push(path2.pieces_[i2]);
   }
   return new Path(pieces, 0);
 }
 function pathChild(path2, childPathObj) {
   const pieces = [];
-  for (let i = path2.pieceNum_; i < path2.pieces_.length; i++) {
-    pieces.push(path2.pieces_[i]);
+  for (let i2 = path2.pieceNum_; i2 < path2.pieces_.length; i2++) {
+    pieces.push(path2.pieces_[i2]);
   }
   if (childPathObj instanceof Path) {
-    for (let i = childPathObj.pieceNum_; i < childPathObj.pieces_.length; i++) {
-      pieces.push(childPathObj.pieces_[i]);
+    for (let i2 = childPathObj.pieceNum_; i2 < childPathObj.pieces_.length; i2++) {
+      pieces.push(childPathObj.pieces_[i2]);
     }
   } else {
     const childPieces = childPathObj.split("/");
-    for (let i = 0; i < childPieces.length; i++) {
-      if (childPieces[i].length > 0) {
-        pieces.push(childPieces[i]);
+    for (let i2 = 0; i2 < childPieces.length; i2++) {
+      if (childPieces[i2].length > 0) {
+        pieces.push(childPieces[i2]);
       }
     }
   }
@@ -7528,8 +7528,8 @@ function newRelativePath(outerPath, innerPath) {
 function pathCompare(left, right) {
   const leftKeys = pathSlice(left, 0);
   const rightKeys = pathSlice(right, 0);
-  for (let i = 0; i < leftKeys.length && i < rightKeys.length; i++) {
-    const cmp = nameCompare(leftKeys[i], rightKeys[i]);
+  for (let i2 = 0; i2 < leftKeys.length && i2 < rightKeys.length; i2++) {
+    const cmp = nameCompare(leftKeys[i2], rightKeys[i2]);
     if (cmp !== 0) {
       return cmp;
     }
@@ -7543,24 +7543,24 @@ function pathEquals(path2, other) {
   if (pathGetLength(path2) !== pathGetLength(other)) {
     return false;
   }
-  for (let i = path2.pieceNum_, j = other.pieceNum_; i <= path2.pieces_.length; i++, j++) {
-    if (path2.pieces_[i] !== other.pieces_[j]) {
+  for (let i2 = path2.pieceNum_, j = other.pieceNum_; i2 <= path2.pieces_.length; i2++, j++) {
+    if (path2.pieces_[i2] !== other.pieces_[j]) {
       return false;
     }
   }
   return true;
 }
 function pathContains(path2, other) {
-  let i = path2.pieceNum_;
+  let i2 = path2.pieceNum_;
   let j = other.pieceNum_;
   if (pathGetLength(path2) > pathGetLength(other)) {
     return false;
   }
-  while (i < path2.pieces_.length) {
-    if (path2.pieces_[i] !== other.pieces_[j]) {
+  while (i2 < path2.pieces_.length) {
+    if (path2.pieces_[i2] !== other.pieces_[j]) {
       return false;
     }
-    ++i;
+    ++i2;
     ++j;
   }
   return true;
@@ -7574,8 +7574,8 @@ var ValidationPath = class {
     this.errorPrefix_ = errorPrefix_;
     this.parts_ = pathSlice(path2, 0);
     this.byteLength_ = Math.max(1, this.parts_.length);
-    for (let i = 0; i < this.parts_.length; i++) {
-      this.byteLength_ += stringLength(this.parts_[i]);
+    for (let i2 = 0; i2 < this.parts_.length; i2++) {
+      this.byteLength_ += stringLength(this.parts_[i2]);
     }
     validationPathCheckValid(this);
   }
@@ -8342,14 +8342,14 @@ var PersistentConnection = class _PersistentConnection extends ServerActions {
     this.onServerInfoUpdate_({ serverTimeOffset: delta });
   }
   cancelSentTransactions_() {
-    for (let i = 0; i < this.outstandingPuts_.length; i++) {
-      const put = this.outstandingPuts_[i];
+    for (let i2 = 0; i2 < this.outstandingPuts_.length; i2++) {
+      const put = this.outstandingPuts_[i2];
       if (put && /*hash*/
       "h" in put.request && put.queued) {
         if (put.onComplete) {
           put.onComplete("disconnect");
         }
-        delete this.outstandingPuts_[i];
+        delete this.outstandingPuts_[i2];
         this.outstandingPutCount_--;
       }
     }
@@ -8425,18 +8425,18 @@ var PersistentConnection = class _PersistentConnection extends ServerActions {
         this.sendListen_(listenSpec);
       }
     }
-    for (let i = 0; i < this.outstandingPuts_.length; i++) {
-      if (this.outstandingPuts_[i]) {
-        this.sendPut_(i);
+    for (let i2 = 0; i2 < this.outstandingPuts_.length; i2++) {
+      if (this.outstandingPuts_[i2]) {
+        this.sendPut_(i2);
       }
     }
     while (this.onDisconnectRequestQueue_.length) {
       const request = this.onDisconnectRequestQueue_.shift();
       this.sendOnDisconnect_(request.action, request.pathString, request.data, request.onComplete);
     }
-    for (let i = 0; i < this.outstandingGets_.length; i++) {
-      if (this.outstandingGets_[i]) {
-        this.sendGet_(i);
+    for (let i2 = 0; i2 < this.outstandingGets_.length; i2++) {
+      if (this.outstandingGets_[i2]) {
+        this.sendGet_(i2);
       }
     }
   }
@@ -9344,7 +9344,7 @@ var Base12Num = class {
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       parseInt(Math.log(num) / LOG_2, 10)
     );
-    const bitMask = (bits) => parseInt(Array(bits + 1).join("1"), 2);
+    const bitMask = (bits2) => parseInt(Array(bits2 + 1).join("1"), 2);
     this.count = logBase2(length + 1);
     this.current_ = this.count - 1;
     const mask = bitMask(this.count);
@@ -9399,9 +9399,9 @@ var buildChildSet = function(childList, cmp, keyFn, mapSortFn) {
         node = pennant;
       }
     };
-    for (let i = 0; i < base122.count; ++i) {
+    for (let i2 = 0; i2 < base122.count; ++i2) {
       const isOne = base122.nextBitIsOne();
-      const chunkSize = Math.pow(2, base122.count - (i + 1));
+      const chunkSize = Math.pow(2, base122.count - (i2 + 1));
       if (isOne) {
         buildPennant(chunkSize, LLRBNode.BLACK);
       } else {
@@ -11426,8 +11426,8 @@ function writeTreeAddMerge(writeTree, path2, changedChildren, writeId) {
   writeTree.lastWriteId = writeId;
 }
 function writeTreeGetWrite(writeTree, writeId) {
-  for (let i = 0; i < writeTree.allWrites.length; i++) {
-    const record = writeTree.allWrites[i];
+  for (let i2 = 0; i2 < writeTree.allWrites.length; i2++) {
+    const record = writeTree.allWrites[i2];
     if (record.writeId === writeId) {
       return record;
     }
@@ -11443,17 +11443,17 @@ function writeTreeRemoveWrite(writeTree, writeId) {
   writeTree.allWrites.splice(idx, 1);
   let removedWriteWasVisible = writeToRemove.visible;
   let removedWriteOverlapsWithOtherWrites = false;
-  let i = writeTree.allWrites.length - 1;
-  while (removedWriteWasVisible && i >= 0) {
-    const currentWrite = writeTree.allWrites[i];
+  let i2 = writeTree.allWrites.length - 1;
+  while (removedWriteWasVisible && i2 >= 0) {
+    const currentWrite = writeTree.allWrites[i2];
     if (currentWrite.visible) {
-      if (i >= idx && writeTreeRecordContainsPath_(currentWrite, writeToRemove.path)) {
+      if (i2 >= idx && writeTreeRecordContainsPath_(currentWrite, writeToRemove.path)) {
         removedWriteWasVisible = false;
       } else if (pathContains(writeToRemove.path, currentWrite.path)) {
         removedWriteOverlapsWithOtherWrites = true;
       }
     }
-    i--;
+    i2--;
   }
   if (!removedWriteWasVisible) {
     return false;
@@ -11497,8 +11497,8 @@ function writeTreeDefaultFilter_(write) {
 }
 function writeTreeLayerTree_(writes, filter, treeRoot) {
   let compoundWrite = CompoundWrite.empty();
-  for (let i = 0; i < writes.length; ++i) {
-    const write = writes[i];
+  for (let i2 = 0; i2 < writes.length; ++i2) {
+    const write = writes[i2];
     if (filter(write)) {
       const writePath = write.path;
       let relativePath;
@@ -12116,12 +12116,12 @@ function viewRemoveEventRegistration(view, eventRegistration, cancelError) {
   }
   if (eventRegistration) {
     let remaining = [];
-    for (let i = 0; i < view.eventRegistrations_.length; ++i) {
-      const existing = view.eventRegistrations_[i];
+    for (let i2 = 0; i2 < view.eventRegistrations_.length; ++i2) {
+      const existing = view.eventRegistrations_[i2];
       if (!existing.matches(eventRegistration)) {
         remaining.push(existing);
       } else if (eventRegistration.hasAnyCallback()) {
-        remaining = remaining.concat(view.eventRegistrations_.slice(i + 1));
+        remaining = remaining.concat(view.eventRegistrations_.slice(i2 + 1));
         break;
       }
     }
@@ -12386,8 +12386,8 @@ function syncTreeRemoveEventRegistration(syncTree, query2, eventRegistration, ca
         const subtree = syncTree.syncPointTree_.subtree(path2);
         if (!subtree.isEmpty()) {
           const newViews = syncTreeCollectDistinctViewsForSubTree_(subtree);
-          for (let i = 0; i < newViews.length; ++i) {
-            const view = newViews[i], newQuery = view.query;
+          for (let i2 = 0; i2 < newViews.length; ++i2) {
+            const view = newViews[i2], newQuery = view.query;
             const listener = syncTreeCreateListenerForView_(syncTree, view);
             syncTree.listenProvider_.startListening(syncTreeQueryForListening_(newQuery), syncTreeTagForQuery(syncTree, newQuery), listener.hashFn, listener.onComplete);
           }
@@ -12677,8 +12677,8 @@ function syncTreeSetupListener_(syncTree, query2, view) {
         return queries;
       }
     });
-    for (let i = 0; i < queriesToStop.length; ++i) {
-      const queryToStop = queriesToStop[i];
+    for (let i2 = 0; i2 < queriesToStop.length; ++i2) {
+      const queryToStop = queriesToStop[i2];
       syncTree.listenProvider_.stopListening(syncTreeQueryForListening_(queryToStop), syncTreeTagForQuery(syncTree, queryToStop));
     }
   }
@@ -12945,9 +12945,9 @@ var validateFirebaseData = function(errorPrefix2, data, path_) {
   }
 };
 var validateFirebaseMergePaths = function(errorPrefix2, mergePaths) {
-  let i, curPath;
-  for (i = 0; i < mergePaths.length; i++) {
-    curPath = mergePaths[i];
+  let i2, curPath;
+  for (i2 = 0; i2 < mergePaths.length; i2++) {
+    curPath = mergePaths[i2];
     const keys = pathSlice(curPath);
     for (let j = 0; j < keys.length; j++) {
       if (keys[j] === ".priority" && j === keys.length - 1) ;
@@ -12958,8 +12958,8 @@ var validateFirebaseMergePaths = function(errorPrefix2, mergePaths) {
   }
   mergePaths.sort(pathCompare);
   let prevPath = null;
-  for (i = 0; i < mergePaths.length; i++) {
-    curPath = mergePaths[i];
+  for (i2 = 0; i2 < mergePaths.length; i2++) {
+    curPath = mergePaths[i2];
     if (prevPath !== null && pathContains(prevPath, curPath)) {
       throw new Error(errorPrefix2 + "contains a path " + prevPath.toString() + " that is ancestor of another path " + curPath.toString());
     }
@@ -13033,8 +13033,8 @@ var EventQueue = class {
 };
 function eventQueueQueueEvents(eventQueue, eventDataList) {
   let currList = null;
-  for (let i = 0; i < eventDataList.length; i++) {
-    const data = eventDataList[i];
+  for (let i2 = 0; i2 < eventDataList.length; i2++) {
+    const data = eventDataList[i2];
     const path2 = data.getPath();
     if (currList !== null && !pathEquals(path2, currList.path)) {
       eventQueue.eventLists_.push(currList);
@@ -13060,13 +13060,13 @@ function eventQueueRaiseEventsForChangedPath(eventQueue, changedPath, eventDataL
 function eventQueueRaiseQueuedEventsMatchingPredicate(eventQueue, predicate) {
   eventQueue.recursionDepth_++;
   let sentAll = true;
-  for (let i = 0; i < eventQueue.eventLists_.length; i++) {
-    const eventList = eventQueue.eventLists_[i];
+  for (let i2 = 0; i2 < eventQueue.eventLists_.length; i2++) {
+    const eventList = eventQueue.eventLists_[i2];
     if (eventList) {
       const eventPath = eventList.path;
       if (predicate(eventPath)) {
-        eventListRaise(eventQueue.eventLists_[i]);
-        eventQueue.eventLists_[i] = null;
+        eventListRaise(eventQueue.eventLists_[i2]);
+        eventQueue.eventLists_[i2] = null;
       } else {
         sentAll = false;
       }
@@ -13078,10 +13078,10 @@ function eventQueueRaiseQueuedEventsMatchingPredicate(eventQueue, predicate) {
   eventQueue.recursionDepth_--;
 }
 function eventListRaise(eventList) {
-  for (let i = 0; i < eventList.events.length; i++) {
-    const eventData = eventList.events[i];
+  for (let i2 = 0; i2 < eventList.events.length; i2++) {
+    const eventData = eventList.events[i2];
     if (eventData !== null) {
-      eventList.events[i] = null;
+      eventList.events[i2] = null;
       const eventFn = eventData.getEventRunner();
       if (logger2) {
         log("event: " + eventData.toString());
@@ -13258,9 +13258,9 @@ function repoGetValue(repo, query2, eventRegistration) {
     eventQueueRaiseEventsForChangedPath(repo.eventQueue_, query2._path, events);
     syncTreeRemoveEventRegistration(repo.serverSyncTree_, query2, eventRegistration, null, true);
     return node;
-  }, (err) => {
-    repoLog(repo, "get for query " + stringify(query2) + " failed: " + err);
-    return Promise.reject(new Error(err));
+  }, (err2) => {
+    repoLog(repo, "get for query " + stringify(query2) + " failed: " + err2);
+    return Promise.reject(new Error(err2));
   });
 }
 function repoSetWithPriority(repo, path2, newVal, newPriority, onComplete) {
@@ -13528,8 +13528,8 @@ function repoSendTransactionQueue(repo, path2, queue) {
   const latestState = repoGetLatestState(repo, path2, setsToIgnore);
   let snapToSend = latestState;
   const latestHash = latestState.hash();
-  for (let i = 0; i < queue.length; i++) {
-    const txn = queue[i];
+  for (let i2 = 0; i2 < queue.length; i2++) {
+    const txn = queue[i2];
     assert(txn.status === 0, "tryToSendTransactionQueue_: items in queue should all be run.");
     txn.status = 1;
     txn.retryCount++;
@@ -13546,34 +13546,34 @@ function repoSendTransactionQueue(repo, path2, queue) {
     let events = [];
     if (status === "ok") {
       const callbacks = [];
-      for (let i = 0; i < queue.length; i++) {
-        queue[i].status = 2;
-        events = events.concat(syncTreeAckUserWrite(repo.serverSyncTree_, queue[i].currentWriteId));
-        if (queue[i].onComplete) {
-          callbacks.push(() => queue[i].onComplete(null, true, queue[i].currentOutputSnapshotResolved));
+      for (let i2 = 0; i2 < queue.length; i2++) {
+        queue[i2].status = 2;
+        events = events.concat(syncTreeAckUserWrite(repo.serverSyncTree_, queue[i2].currentWriteId));
+        if (queue[i2].onComplete) {
+          callbacks.push(() => queue[i2].onComplete(null, true, queue[i2].currentOutputSnapshotResolved));
         }
-        queue[i].unwatcher();
+        queue[i2].unwatcher();
       }
       repoPruneCompletedTransactionsBelowNode(repo, treeSubTree(repo.transactionQueueTree_, path2));
       repoSendReadyTransactions(repo, repo.transactionQueueTree_);
       eventQueueRaiseEventsForChangedPath(repo.eventQueue_, path2, events);
-      for (let i = 0; i < callbacks.length; i++) {
-        exceptionGuard(callbacks[i]);
+      for (let i2 = 0; i2 < callbacks.length; i2++) {
+        exceptionGuard(callbacks[i2]);
       }
     } else {
       if (status === "datastale") {
-        for (let i = 0; i < queue.length; i++) {
-          if (queue[i].status === 3) {
-            queue[i].status = 4;
+        for (let i2 = 0; i2 < queue.length; i2++) {
+          if (queue[i2].status === 3) {
+            queue[i2].status = 4;
           } else {
-            queue[i].status = 0;
+            queue[i2].status = 0;
           }
         }
       } else {
         warn("transaction at " + pathToSend.toString() + " failed: " + status);
-        for (let i = 0; i < queue.length; i++) {
-          queue[i].status = 4;
-          queue[i].abortReason = status;
+        for (let i2 = 0; i2 < queue.length; i2++) {
+          queue[i2].status = 4;
+          queue[i2].abortReason = status;
         }
       }
       repoRerunTransactions(repo, path2);
@@ -13599,8 +13599,8 @@ function repoRerunTransactionQueue(repo, queue, path2) {
   const setsToIgnore = txnsToRerun.map((q) => {
     return q.currentWriteId;
   });
-  for (let i = 0; i < queue.length; i++) {
-    const transaction = queue[i];
+  for (let i2 = 0; i2 < queue.length; i2++) {
+    const transaction = queue[i2];
     const relativePath = newRelativePath(path2, transaction.path);
     let abortTransaction = false, abortReason;
     assert(relativePath !== null, "rerunTransactionsUnderNode_: relativePath should not be null.");
@@ -13616,7 +13616,7 @@ function repoRerunTransactionQueue(repo, queue, path2) {
       } else {
         const currentNode = repoGetLatestState(repo, transaction.path, setsToIgnore);
         transaction.currentInputSnapshot = currentNode;
-        const newData = queue[i].update(currentNode.val());
+        const newData = queue[i2].update(currentNode.val());
         if (newData !== void 0) {
           validateFirebaseData("transaction failed: Data returned ", newData, transaction.path);
           let newDataNode = nodeFromJSON(newData);
@@ -13643,22 +13643,22 @@ function repoRerunTransactionQueue(repo, queue, path2) {
     eventQueueRaiseEventsForChangedPath(repo.eventQueue_, path2, events);
     events = [];
     if (abortTransaction) {
-      queue[i].status = 2;
+      queue[i2].status = 2;
       (function(unwatcher) {
         setTimeout(unwatcher, Math.floor(0));
-      })(queue[i].unwatcher);
-      if (queue[i].onComplete) {
+      })(queue[i2].unwatcher);
+      if (queue[i2].onComplete) {
         if (abortReason === "nodata") {
-          callbacks.push(() => queue[i].onComplete(null, false, queue[i].currentInputSnapshot));
+          callbacks.push(() => queue[i2].onComplete(null, false, queue[i2].currentInputSnapshot));
         } else {
-          callbacks.push(() => queue[i].onComplete(new Error(abortReason), false, null));
+          callbacks.push(() => queue[i2].onComplete(new Error(abortReason), false, null));
         }
       }
     }
   }
   repoPruneCompletedTransactionsBelowNode(repo, repo.transactionQueueTree_);
-  for (let i = 0; i < callbacks.length; i++) {
-    exceptionGuard(callbacks[i]);
+  for (let i2 = 0; i2 < callbacks.length; i2++) {
+    exceptionGuard(callbacks[i2]);
   }
   repoSendReadyTransactions(repo, repo.transactionQueueTree_);
 }
@@ -13682,8 +13682,8 @@ function repoBuildTransactionQueue(repo, transactionNode) {
 function repoAggregateTransactionQueuesForNode(repo, node, queue) {
   const nodeQueue = treeGetValue(node);
   if (nodeQueue) {
-    for (let i = 0; i < nodeQueue.length; i++) {
-      queue.push(nodeQueue[i]);
+    for (let i2 = 0; i2 < nodeQueue.length; i2++) {
+      queue.push(nodeQueue[i2]);
     }
   }
   treeForEachChild(node, (child2) => {
@@ -13725,21 +13725,21 @@ function repoAbortTransactionsOnNode(repo, node) {
     const callbacks = [];
     let events = [];
     let lastSent = -1;
-    for (let i = 0; i < queue.length; i++) {
-      if (queue[i].status === 3) {
-        assert(lastSent === i - 1, "All SENT_NEEDS_ABORT items should be at beginning of queue.");
-        lastSent = i;
-      } else if (queue[i].status === 1) {
-        assert(lastSent === i - 1, "All SENT items should be at beginning of queue.");
-        lastSent = i;
-        queue[i].status = 3;
-        queue[i].abortReason = "set";
+    for (let i2 = 0; i2 < queue.length; i2++) {
+      if (queue[i2].status === 3) {
+        assert(lastSent === i2 - 1, "All SENT_NEEDS_ABORT items should be at beginning of queue.");
+        lastSent = i2;
+      } else if (queue[i2].status === 1) {
+        assert(lastSent === i2 - 1, "All SENT items should be at beginning of queue.");
+        lastSent = i2;
+        queue[i2].status = 3;
+        queue[i2].abortReason = "set";
       } else {
-        assert(queue[i].status === 0, "Unexpected transaction status in abort");
-        queue[i].unwatcher();
-        events = events.concat(syncTreeAckUserWrite(repo.serverSyncTree_, queue[i].currentWriteId, true));
-        if (queue[i].onComplete) {
-          callbacks.push(queue[i].onComplete.bind(null, new Error("set"), false, null));
+        assert(queue[i2].status === 0, "Unexpected transaction status in abort");
+        queue[i2].unwatcher();
+        events = events.concat(syncTreeAckUserWrite(repo.serverSyncTree_, queue[i2].currentWriteId, true));
+        if (queue[i2].onComplete) {
+          callbacks.push(queue[i2].onComplete.bind(null, new Error("set"), false, null));
         }
       }
     }
@@ -13749,17 +13749,17 @@ function repoAbortTransactionsOnNode(repo, node) {
       queue.length = lastSent + 1;
     }
     eventQueueRaiseEventsForChangedPath(repo.eventQueue_, treeGetPath(node), events);
-    for (let i = 0; i < callbacks.length; i++) {
-      exceptionGuard(callbacks[i]);
+    for (let i2 = 0; i2 < callbacks.length; i2++) {
+      exceptionGuard(callbacks[i2]);
     }
   }
 }
 function decodePath(pathString) {
   let pathStringDecoded = "";
   const pieces = pathString.split("/");
-  for (let i = 0; i < pieces.length; i++) {
-    if (pieces[i].length > 0) {
-      let piece = pieces[i];
+  for (let i2 = 0; i2 < pieces.length; i2++) {
+    if (pieces[i2].length > 0) {
+      let piece = pieces[i2];
       try {
         piece = decodeURIComponent(piece.replace(/\+/g, " "));
       } catch (e) {
@@ -13876,26 +13876,26 @@ var nextPushId = /* @__PURE__ */ (function() {
   return function(now) {
     const duplicateTime = now === lastPushTime;
     lastPushTime = now;
-    let i;
+    let i2;
     const timeStampChars = new Array(8);
-    for (i = 7; i >= 0; i--) {
-      timeStampChars[i] = PUSH_CHARS.charAt(now % 64);
+    for (i2 = 7; i2 >= 0; i2--) {
+      timeStampChars[i2] = PUSH_CHARS.charAt(now % 64);
       now = Math.floor(now / 64);
     }
     assert(now === 0, "Cannot push at time == 0");
     let id = timeStampChars.join("");
     if (!duplicateTime) {
-      for (i = 0; i < 12; i++) {
-        lastRandChars[i] = Math.floor(Math.random() * 64);
+      for (i2 = 0; i2 < 12; i2++) {
+        lastRandChars[i2] = Math.floor(Math.random() * 64);
       }
     } else {
-      for (i = 11; i >= 0 && lastRandChars[i] === 63; i--) {
-        lastRandChars[i] = 0;
+      for (i2 = 11; i2 >= 0 && lastRandChars[i2] === 63; i2--) {
+        lastRandChars[i2] = 0;
       }
-      lastRandChars[i]++;
+      lastRandChars[i2]++;
     }
-    for (i = 0; i < 12; i++) {
-      id += PUSH_CHARS.charAt(lastRandChars[i]);
+    for (i2 = 0; i2 < 12; i2++) {
+      id += PUSH_CHARS.charAt(lastRandChars[i2]);
     }
     assert(id.length === 20, "nextPushId: Length should be 20.");
     return id;
@@ -16537,8 +16537,8 @@ var PasswordPolicyImpl = class {
       false
     );
     let passwordChar;
-    for (let i = 0; i < password.length; i++) {
-      passwordChar = password.charAt(i);
+    for (let i2 = 0; i2 < password.length; i2++) {
+      passwordChar = password.charAt(i2);
       this.updatePasswordCharacterOptionsStatuses(
         status,
         /* containsLowercaseCharacter= */
@@ -16708,8 +16708,8 @@ var AuthImpl = class {
       const response = await getAccountInfo(this, { idToken });
       const user = await UserImpl._fromGetAccountInfoResponse(this, response, idToken);
       await this.directlySetCurrentUser(user);
-    } catch (err) {
-      console.warn("FirebaseServerApp could not login user with provided authIdToken: ", err);
+    } catch (err2) {
+      console.warn("FirebaseServerApp could not login user with provided authIdToken: ", err2);
       await this.directlySetCurrentUser(null);
     }
   }
@@ -17105,16 +17105,16 @@ var AuthImpl = class {
         return;
       }
       cb(this.currentUser);
-    }).catch((err) => {
+    }).catch((err2) => {
       if (isUnsubscribed) {
         return;
       }
       if (typeof nextOrObserver !== "function" && nextOrObserver.error) {
-        nextOrObserver.error(err);
+        nextOrObserver.error(err2);
       } else if (error2) {
-        error2(err);
+        error2(err2);
       } else {
-        throw err;
+        throw err2;
       }
     });
     if (typeof nextOrObserver === "function") {
@@ -18730,6 +18730,496 @@ function _isEmptyString(input) {
   return typeof input === "undefined" || input?.length === 0;
 }
 
+// node_modules/fflate/esm/index.mjs
+import { createRequire } from "module";
+var require2 = createRequire("/");
+var _a;
+var Worker;
+var isMarkedAsUntransferable;
+try {
+  _a = require2("worker_threads"), Worker = _a.Worker, isMarkedAsUntransferable = _a.isMarkedAsUntransferable;
+} catch (e) {
+}
+var u8 = Uint8Array;
+var u16 = Uint16Array;
+var i32 = Int32Array;
+var fleb = new u8([
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  1,
+  1,
+  1,
+  1,
+  2,
+  2,
+  2,
+  2,
+  3,
+  3,
+  3,
+  3,
+  4,
+  4,
+  4,
+  4,
+  5,
+  5,
+  5,
+  5,
+  0,
+  /* unused */
+  0,
+  0,
+  /* impossible */
+  0
+]);
+var fdeb = new u8([
+  0,
+  0,
+  0,
+  0,
+  1,
+  1,
+  2,
+  2,
+  3,
+  3,
+  4,
+  4,
+  5,
+  5,
+  6,
+  6,
+  7,
+  7,
+  8,
+  8,
+  9,
+  9,
+  10,
+  10,
+  11,
+  11,
+  12,
+  12,
+  13,
+  13,
+  /* unused */
+  0,
+  0
+]);
+var clim = new u8([16, 17, 18, 0, 8, 7, 9, 6, 10, 5, 11, 4, 12, 3, 13, 2, 14, 1, 15]);
+var freb = function(eb, start) {
+  var b = new u16(31);
+  for (var i2 = 0; i2 < 31; ++i2) {
+    b[i2] = start += 1 << eb[i2 - 1];
+  }
+  var r = new i32(b[30]);
+  for (var i2 = 1; i2 < 30; ++i2) {
+    for (var j = b[i2]; j < b[i2 + 1]; ++j) {
+      r[j] = j - b[i2] << 5 | i2;
+    }
+  }
+  return { b, r };
+};
+var _a = freb(fleb, 2);
+var fl = _a.b;
+var revfl = _a.r;
+fl[28] = 258, revfl[258] = 28;
+var _b = freb(fdeb, 0);
+var fd = _b.b;
+var revfd = _b.r;
+var rev = new u16(32768);
+for (i = 0; i < 32768; ++i) {
+  x = (i & 43690) >> 1 | (i & 21845) << 1;
+  x = (x & 52428) >> 2 | (x & 13107) << 2;
+  x = (x & 61680) >> 4 | (x & 3855) << 4;
+  rev[i] = ((x & 65280) >> 8 | (x & 255) << 8) >> 1;
+}
+var x;
+var i;
+var hMap = (function(cd, mb, r) {
+  var s = cd.length;
+  var i2 = 0;
+  var l = new u16(mb);
+  for (; i2 < s; ++i2) {
+    if (cd[i2])
+      ++l[cd[i2] - 1];
+  }
+  var le = new u16(mb);
+  for (i2 = 1; i2 < mb; ++i2) {
+    le[i2] = le[i2 - 1] + l[i2 - 1] << 1;
+  }
+  var co;
+  if (r) {
+    co = new u16(1 << mb);
+    var rvb = 15 - mb;
+    for (i2 = 0; i2 < s; ++i2) {
+      if (cd[i2]) {
+        var sv = i2 << 4 | cd[i2];
+        var r_1 = mb - cd[i2];
+        var v = le[cd[i2] - 1]++ << r_1;
+        for (var m = v | (1 << r_1) - 1; v <= m; ++v) {
+          co[rev[v] >> rvb] = sv;
+        }
+      }
+    }
+  } else {
+    co = new u16(s);
+    for (i2 = 0; i2 < s; ++i2) {
+      if (cd[i2]) {
+        co[i2] = rev[le[cd[i2] - 1]++] >> 15 - cd[i2];
+      }
+    }
+  }
+  return co;
+});
+var flt = new u8(288);
+for (i = 0; i < 144; ++i)
+  flt[i] = 8;
+var i;
+for (i = 144; i < 256; ++i)
+  flt[i] = 9;
+var i;
+for (i = 256; i < 280; ++i)
+  flt[i] = 7;
+var i;
+for (i = 280; i < 288; ++i)
+  flt[i] = 8;
+var i;
+var fdt = new u8(32);
+for (i = 0; i < 32; ++i)
+  fdt[i] = 5;
+var i;
+var flrm = /* @__PURE__ */ hMap(flt, 9, 1);
+var fdrm = /* @__PURE__ */ hMap(fdt, 5, 1);
+var max = function(a) {
+  var m = a[0];
+  for (var i2 = 1; i2 < a.length; ++i2) {
+    if (a[i2] > m)
+      m = a[i2];
+  }
+  return m;
+};
+var bits = function(d, p, m) {
+  var o = p / 8 | 0;
+  return (d[o] | d[o + 1] << 8) >> (p & 7) & m;
+};
+var bits16 = function(d, p) {
+  var o = p / 8 | 0;
+  return (d[o] | d[o + 1] << 8 | d[o + 2] << 16) >> (p & 7);
+};
+var shft = function(p) {
+  return (p + 7) / 8 | 0;
+};
+var slc = function(v, s, e) {
+  if (s == null || s < 0)
+    s = 0;
+  if (e == null || e > v.length)
+    e = v.length;
+  return new u8(v.subarray(s, e));
+};
+var ec = [
+  "unexpected EOF",
+  "invalid block type",
+  "invalid length/literal",
+  "invalid distance",
+  "stream finished",
+  "no stream handler",
+  ,
+  // determined by compression function
+  "no callback",
+  "invalid UTF-8 data",
+  "invalid extra field",
+  "date not in range 1980-2099",
+  "filename too long",
+  "stream finishing",
+  "invalid zip data",
+  // determined by unknown compression method
+  "comment too long"
+];
+var err = function(ind, msg, nt) {
+  var e = new Error(msg || ec[ind]);
+  e.code = ind;
+  if (Error.captureStackTrace)
+    Error.captureStackTrace(e, err);
+  if (!nt)
+    throw e;
+  return e;
+};
+var inflt = function(dat, st, buf, dict) {
+  var sl = dat.length, dl = dict ? dict.length : 0, tbts = sl * 8;
+  var noBuf = !buf, fst = st.i;
+  var resize = noBuf || fst != 2;
+  var final = st.f || 0, pos = st.p || 0, bt = st.b || 0, lm = st.l, dm = st.d, lbt = st.m, dbt = st.n;
+  if (!sl || final && !lm)
+    return noBuf ? new u8(0) : buf.subarray(0, st.b || 0);
+  if (noBuf)
+    buf = new u8(sl * 3);
+  var cbuf = function(l2) {
+    var bl = buf.length;
+    if (l2 > bl) {
+      var nbuf = new u8(Math.max(bl * 2, l2));
+      nbuf.set(buf);
+      buf = nbuf;
+    }
+  };
+  do {
+    if (!lm) {
+      final = bits(dat, pos, 1);
+      var type = bits(dat, pos + 1, 3);
+      pos += 3;
+      if (!type) {
+        var s = shft(pos) + 4, l = dat[s - 4] | dat[s - 3] << 8, t = s + l;
+        if (t > sl) {
+          if (fst)
+            err(0);
+          break;
+        }
+        if (resize)
+          cbuf(bt + l);
+        buf.set(dat.subarray(s, Math.min(t, s + buf.length - bt)), bt);
+        st.b = bt += l, st.p = pos = t * 8, st.f = final;
+        continue;
+      } else if (type == 1)
+        lm = flrm, dm = fdrm, lbt = 9, dbt = 5;
+      else if (type == 2) {
+        var hLit = bits(dat, pos, 31) + 257, hcLen = bits(dat, pos + 10, 15) + 4;
+        var tl = hLit + bits(dat, pos + 5, 31) + 1;
+        pos += 14;
+        var ldt = new u8(tl);
+        var clt = new u8(19);
+        for (var i2 = 0; i2 < hcLen; ++i2) {
+          clt[clim[i2]] = bits(dat, pos + i2 * 3, 7);
+        }
+        pos += hcLen * 3;
+        var clb = max(clt), clbmsk = (1 << clb) - 1;
+        var clm = hMap(clt, clb, 1);
+        for (var i2 = 0; i2 < tl; ) {
+          var r = clm[bits(dat, pos, clbmsk)];
+          pos += r & 15;
+          var s = r >> 4;
+          if (s < 16) {
+            ldt[i2++] = s;
+          } else {
+            var c = 0, n = 0;
+            if (s == 16)
+              n = 3 + bits(dat, pos, 3), pos += 2, c = ldt[i2 - 1];
+            else if (s == 17)
+              n = 3 + bits(dat, pos, 7), pos += 3;
+            else if (s == 18)
+              n = 11 + bits(dat, pos, 127), pos += 7;
+            while (n--)
+              ldt[i2++] = c;
+          }
+        }
+        var lt = ldt.subarray(0, hLit), dt = ldt.subarray(hLit);
+        lbt = max(lt);
+        dbt = max(dt);
+        lm = hMap(lt, lbt, 1);
+        dm = hMap(dt, dbt, 1);
+      } else
+        err(1);
+      if (pos > tbts) {
+        if (fst)
+          err(0);
+        break;
+      }
+    }
+    if (resize)
+      cbuf(bt + 131072);
+    var lms = (1 << lbt) - 1, dms = (1 << dbt) - 1;
+    var lpos = pos;
+    for (; ; lpos = pos) {
+      var c = lm[bits16(dat, pos) & lms], sym = c >> 4;
+      pos += c & 15;
+      if (pos > tbts) {
+        if (fst)
+          err(0);
+        break;
+      }
+      if (!c)
+        err(2);
+      if (sym < 256)
+        buf[bt++] = sym;
+      else if (sym == 256) {
+        lpos = pos, lm = null;
+        break;
+      } else {
+        var add = sym - 254;
+        if (sym > 264) {
+          var i2 = sym - 257, b = fleb[i2];
+          add = bits(dat, pos, (1 << b) - 1) + fl[i2];
+          pos += b;
+        }
+        var d = dm[bits16(dat, pos) & dms], dsym = d >> 4;
+        if (!d)
+          err(3);
+        pos += d & 15;
+        var dt = fd[dsym];
+        if (dsym > 3) {
+          var b = fdeb[dsym];
+          dt += bits16(dat, pos) & (1 << b) - 1, pos += b;
+        }
+        if (pos > tbts) {
+          if (fst)
+            err(0);
+          break;
+        }
+        if (resize)
+          cbuf(bt + 131072);
+        var end = bt + add;
+        if (bt < dt) {
+          var shift = dl - dt, dend = Math.min(dt, end);
+          if (shift + bt < 0)
+            err(3);
+          for (; bt < dend; ++bt)
+            buf[bt] = dict[shift + bt];
+        }
+        for (; bt < end; ++bt)
+          buf[bt] = buf[bt - dt];
+      }
+    }
+    st.l = lm, st.p = lpos, st.b = bt, st.f = final;
+    if (lm)
+      final = 1, st.m = lbt, st.d = dm, st.n = dbt;
+  } while (!final && (resize || bt < buf.length));
+  return bt != buf.length && noBuf ? slc(buf, 0, bt) : buf.subarray(0, bt);
+};
+var et = /* @__PURE__ */ new u8(0);
+var b2 = function(d, b) {
+  return d[b] | d[b + 1] << 8;
+};
+var b4 = function(d, b) {
+  return (d[b] | d[b + 1] << 8 | d[b + 2] << 16 | d[b + 3] << 24) >>> 0;
+};
+var b8 = function(d, b) {
+  return b4(d, b) + b4(d, b + 4) * 4294967296;
+};
+function inflateSync(data, opts) {
+  return inflt(data, { i: 2 }, opts && opts.out, opts && opts.dictionary);
+}
+var td = typeof TextDecoder != "undefined" && /* @__PURE__ */ new TextDecoder();
+var tds = 0;
+try {
+  td.decode(et, { stream: true });
+  tds = 1;
+} catch (e) {
+}
+var dutf8 = function(d) {
+  for (var r = "", i2 = 0; ; ) {
+    var c = d[i2++];
+    var eb = (c > 127) + (c > 223) + (c > 239);
+    if (i2 + eb > d.length)
+      return { s: r, r: slc(d, i2 - 1) };
+    if (!eb)
+      r += String.fromCharCode(c);
+    else if (eb == 3) {
+      c = ((c & 15) << 18 | (d[i2++] & 63) << 12 | (d[i2++] & 63) << 6 | d[i2++] & 63) - 65536, r += String.fromCharCode(55296 | c >> 10, 56320 | c & 1023);
+    } else if (eb & 1)
+      r += String.fromCharCode((c & 31) << 6 | d[i2++] & 63);
+    else
+      r += String.fromCharCode((c & 15) << 12 | (d[i2++] & 63) << 6 | d[i2++] & 63);
+  }
+};
+function strFromU8(dat, latin1) {
+  if (latin1) {
+    var r = "";
+    for (var i2 = 0; i2 < dat.length; i2 += 16384)
+      r += String.fromCharCode.apply(null, dat.subarray(i2, i2 + 16384));
+    return r;
+  } else if (td) {
+    return td.decode(dat);
+  } else {
+    var _a2 = dutf8(dat), s = _a2.s, r = _a2.r;
+    if (r.length)
+      err(8);
+    return s;
+  }
+}
+var slzh = function(d, b) {
+  return b + 30 + b2(d, b + 26) + b2(d, b + 28);
+};
+var dzs = function(d, u, c) {
+  return u ? strFromU8(d) : c ? c(d) : strFromU8(d, true);
+};
+var rzd = function(e) {
+  return new Date((e >> 25) + 1980, (e >> 21 & 15) - 1, e >> 16 & 31, e >> 11 & 31, e >> 5 & 63, (e & 31) << 1);
+};
+var zh = function(d, b, c) {
+  var fnl = b2(d, b + 28), efl = b2(d, b + 30), fn = dzs(d.subarray(b + 46, b + 46 + fnl), b2(d, b + 8) & 2048, c), es = b + 46 + fnl;
+  var _a2 = z64hs(d, es, efl, b4(d, b + 20), b4(d, b + 24), b4(d, b + 42)), sc = _a2[0], su = _a2[1], off = _a2[2];
+  return [b2(d, b + 10), rzd(b4(d, b + 12)), sc, su, fn, es + efl + b2(d, b + 32), b4(d, b + 38), off];
+};
+var z64hs = function(d, b, l, sc, su, off) {
+  var nsc = sc == 4294967295, nsu = su == 4294967295, noff = off == 4294967295, e = b + l;
+  var nf = nsc + nsu + noff;
+  if (nf) {
+    for (; b + 4 < e; b += 4 + b2(d, b + 2)) {
+      if (b2(d, b) == 1) {
+        return [
+          nsc ? b8(d, b + 4 + 8 * nsu) : sc,
+          nsu ? b8(d, b + 4) : su,
+          noff ? b8(d, b + 4 + 8 * (nsu + nsc)) : off,
+          1
+        ];
+      }
+    }
+  }
+  return [sc, su, off, 0];
+};
+function unzipSync(data, opts) {
+  var files = /* @__PURE__ */ Object.create(null);
+  var l = data.length;
+  var e = l - 22;
+  for (; b4(data, e) != 101010256; --e) {
+    if (e < 0 || l - e > 65558)
+      err(13);
+  }
+  ;
+  var c = b2(data, e + 8);
+  var o = b4(data, e + 16);
+  if (b4(data, e - 20) == 117853008) {
+    var ze = b8(data, e - 12);
+    if (b4(data, ze) == 101075792) {
+      c = b4(data, ze + 32);
+      o = b8(data, ze + 48);
+    }
+  }
+  if (!c)
+    return files;
+  var fltr = opts && opts.filter;
+  var fnd = opts && opts.filenameDecoder;
+  for (var i2 = 0; i2 < c; ++i2) {
+    var _a2 = zh(data, o, fnd), c_1 = _a2[0], mtm = _a2[1], sc = _a2[2], su = _a2[3], fn = _a2[4], no = _a2[5], ea = _a2[6], off = _a2[7], b = slzh(data, off);
+    o = no;
+    if (o > l || b + sc > l || c_1 == 8 && su > sc * 1032)
+      err(13);
+    if (!fltr || fltr({
+      name: fn,
+      compression: c_1,
+      mtime: mtm,
+      attrs: ea,
+      size: sc,
+      originalSize: su
+    })) {
+      if (!c_1)
+        files[fn] = slc(data, b, b + sc);
+      else if (c_1 == 8)
+        files[fn] = inflateSync(data.subarray(b, b + sc), { out: new u8(su) });
+      else
+        err(14, "unknown compression type " + c_1);
+    }
+  }
+  return files;
+}
+
 // src/ot-text.js
 var import_text = __toESM(require_text());
 var ot_text_default = import_text.default;
@@ -18737,6 +19227,18 @@ var ot_text_default = import_text.default;
 // src/room-store.js
 var SNAPSHOT_EVERY = 50;
 var PART = 4 * 1024 * 1024;
+var SMALL_PART = 256 * 1024;
+async function throughCache(key, load) {
+  const cache = await globalThis.caches?.open("roomleaf-data").catch(() => null);
+  if (!cache) return load();
+  const url = `${location.origin}/roomleaf-data/${key}`;
+  const hit = await cache.match(url);
+  if (hit) return new Uint8Array(await hit.arrayBuffer());
+  const bytes = await load();
+  if (bytes) await cache.put(url, new Response(bytes)).catch(() => {
+  });
+  return bytes;
+}
 var versionKey = (v) => String(v);
 function newId() {
   const bytes = crypto.getRandomValues(new Uint8Array(12));
@@ -18748,8 +19250,8 @@ async function sha12(bytes) {
 }
 function toBase64(bytes) {
   let s = "";
-  for (let i = 0; i < bytes.length; i += 32768) {
-    s += String.fromCharCode.apply(null, bytes.subarray(i, i + 32768));
+  for (let i2 = 0; i2 < bytes.length; i2 += 32768) {
+    s += String.fromCharCode.apply(null, bytes.subarray(i2, i2 + 32768));
   }
   return btoa(s);
 }
@@ -18814,8 +19316,8 @@ var RoomStore = class {
     if (!existing.exists()) {
       const b64 = toBase64(bytes);
       const n = Math.max(1, Math.ceil(b64.length / PART));
-      for (let i = 0; i < n; i++) {
-        await set(this.ref(`blobs/${hash}/p/${i}`), b64.slice(i * PART, (i + 1) * PART));
+      for (let i2 = 0; i2 < n; i2++) {
+        await set(this.ref(`blobs/${hash}/p/${i2}`), b64.slice(i2 * PART, (i2 + 1) * PART));
       }
       await set(this.ref(`blobs/${hash}/n`), n);
     }
@@ -18824,14 +19326,37 @@ var RoomStore = class {
   }
   async getBlob(hash) {
     if (this.blobCache.has(hash)) return this.blobCache.get(hash);
-    const n = (await get(this.ref(`blobs/${hash}/n`))).val();
-    if (!n) return null;
-    const parts = await Promise.all(
-      Array.from({ length: n }, (_, i) => get(this.ref(`blobs/${hash}/p/${i}`)))
-    );
-    const bytes = fromBase64(parts.map((p) => p.val()).join(""));
-    this.blobCache.set(hash, bytes);
+    const bytes = await throughCache(`blob/${hash}`, async () => {
+      const n = (await get(this.ref(`blobs/${hash}/n`))).val();
+      return n ? this.getParts(`blobs/${hash}/p`, n) : null;
+    });
+    if (bytes) this.blobCache.set(hash, bytes);
     return bytes;
+  }
+  async getParts(path2, n) {
+    const parts = await Promise.all(Array.from({ length: n }, (_, i2) => get(this.ref(`${path2}/${i2}`))));
+    if (parts.some((p) => !p.exists())) throw new Error(`${path2} is incomplete`);
+    return fromBase64(parts.map((p) => p.val()).join(""));
+  }
+  // --- the latest PDF ------------------------------------------------------
+  async getLast() {
+    return (await get(this.ref("last"))).val();
+  }
+  getLastBytes({ build, n }) {
+    return throughCache(`pdf/${this.code}/${build}`, () => this.getParts(`pdfs/${build}`, n));
+  }
+  async putLast(info, bytes) {
+    const b64 = toBase64(bytes);
+    const n = Math.ceil(b64.length / SMALL_PART);
+    for (let i2 = 0; i2 < n; i2++) {
+      await set(this.ref(`pdfs/${info.build}/${i2}`), b64.slice(i2 * SMALL_PART, (i2 + 1) * SMALL_PART));
+    }
+    let previous = null;
+    await runTransaction(this.ref("last"), (current) => {
+      previous = current;
+      return { ...info, n };
+    }, { applyLocally: false });
+    if (previous && previous.build !== info.build) await remove(this.ref(`pdfs/${previous.build}`));
   }
   // --- documents -----------------------------------------------------------
   doc(id) {
@@ -19066,9 +19591,7 @@ function localFiles(dir, rel = "") {
     return e.isDirectory() ? localFiles(dir, p) : [p];
   });
 }
-function diffToOps(before, after) {
-  const split = (s) => s.match(/[^\n]*\n|[^\n]+$/g) || [];
-  const a = split(before), b = split(after);
+function compare(a, b) {
   let start = 0;
   while (start < a.length && start < b.length && a[start] === b[start]) start++;
   let endA = a.length, endB = b.length;
@@ -19077,38 +19600,53 @@ function diffToOps(before, after) {
     endB--;
   }
   const n = endA - start, m = endB - start;
-  const chunks = [];
+  const chunks = [["=", a.slice(0, start).join("")]];
   if (n * m <= 25e6) {
     const lcs = Array.from({ length: n + 1 }, () => new Uint32Array(m + 1));
-    for (let i2 = n - 1; i2 >= 0; i2--) for (let j2 = m - 1; j2 >= 0; j2--) {
-      lcs[i2][j2] = a[start + i2] === b[start + j2] ? lcs[i2 + 1][j2 + 1] + 1 : Math.max(lcs[i2 + 1][j2], lcs[i2][j2 + 1]);
+    for (let i3 = n - 1; i3 >= 0; i3--) for (let j2 = m - 1; j2 >= 0; j2--) {
+      lcs[i3][j2] = a[start + i3] === b[start + j2] ? lcs[i3 + 1][j2 + 1] + 1 : Math.max(lcs[i3 + 1][j2], lcs[i3][j2 + 1]);
     }
-    let i = 0, j = 0;
-    while (i < n || j < m) {
-      if (i < n && j < m && a[start + i] === b[start + j]) {
-        chunks.push(["=", a[start + i]]);
-        i++;
+    let i2 = 0, j = 0;
+    while (i2 < n || j < m) {
+      if (i2 < n && j < m && a[start + i2] === b[start + j]) {
+        chunks.push(["=", a[start + i2]]);
+        i2++;
         j++;
-      } else if (j < m && (i === n || lcs[i][j + 1] >= lcs[i + 1][j])) chunks.push(["+", b[start + j++]]);
-      else chunks.push(["-", a[start + i++]]);
+      } else if (i2 < n && (j === m || lcs[i2 + 1][j] >= lcs[i2][j + 1])) chunks.push(["-", a[start + i2++]]);
+      else chunks.push(["+", b[start + j++]]);
     }
   } else chunks.push(["-", a.slice(start, endA).join("")], ["+", b.slice(start, endB).join("")]);
+  chunks.push(["=", a.slice(endA).join("")]);
+  return chunks;
+}
+function diffToOps(before, after) {
+  const lines = (s) => s.match(/[^\n]*\n|[^\n]+$/g) || [];
+  const words = (s) => s.match(/[\p{L}\p{N}]+|[^]/gu) || [];
   const op = [];
-  let p = a.slice(0, start).join("").length;
-  for (const [kind, s] of chunks) {
-    if (!s) continue;
-    if (kind === "=") {
-      p += s.length;
-      continue;
+  let p = 0, removed = "", added = "";
+  const flush = () => {
+    for (const [kind, s] of compare(words(removed), words(added))) {
+      if (!s) continue;
+      const last = op.at(-1);
+      if (kind === "=") p += s.length;
+      else if (kind === "+") {
+        if (last?.i !== void 0 && last.p + last.i.length === p) last.i += s;
+        else op.push({ p, i: s });
+        p += s.length;
+      } else if (last?.d !== void 0 && last.p === p) last.d += s;
+      else op.push({ p, d: s });
     }
-    const last = op.at(-1);
-    if (kind === "+") {
-      if (last?.i !== void 0 && last.p + last.i.length === p) last.i += s;
-      else op.push({ p, i: s });
+    removed = added = "";
+  };
+  for (const [kind, s] of compare(lines(before), lines(after))) {
+    if (kind === "-") removed += s;
+    else if (kind === "+") added += s;
+    else if (s) {
+      flush();
       p += s.length;
-    } else if (last?.d !== void 0 && last.p === p) last.d += s;
-    else op.push({ p, d: s });
+    }
   }
+  flush();
   return op;
 }
 async function pull(store, dir) {
@@ -19170,11 +19708,11 @@ async function push2(store, dir, { deleteMissing = false } = {}) {
       await session.commit({ op, v: base ? base.v : session.version, src, uid: "claude" });
       console.log("edited", p);
     } else {
-      const u8 = new Uint8Array(bytes);
-      const hash = await sha12(u8);
+      const u82 = new Uint8Array(bytes);
+      const hash = await sha12(u82);
       if (id && tree[id]?.hash === hash) continue;
       if (id) await store.removeEntities([id]);
-      await store.addFile(path.basename(p), await folder(path.dirname(p)), u8);
+      await store.addFile(path.basename(p), await folder(path.dirname(p)), u82);
       console.log(id ? "replaced" : "added", p);
     }
   }
@@ -19184,6 +19722,191 @@ async function push2(store, dir, { deleteMissing = false } = {}) {
     gone.forEach((p) => console.log("deleted", p));
   }
   await pull(store, dir);
+}
+async function live(store, db, dir) {
+  const me = `P_claude_${newId().slice(0, 8)}`;
+  const say = (line) => console.log(line);
+  const base = /* @__PURE__ */ new Map();
+  const listening = /* @__PURE__ */ new Set();
+  const tree = await store.getTree();
+  if (!await store.getMeta()) throw new Error("no such room");
+  let queue = Promise.resolve();
+  const enqueue = (job) => {
+    queue = queue.then(job).catch((error2) => say(`[error] ${error2.message}`));
+  };
+  const inside = (p) => {
+    const target = path.resolve(dir, p);
+    if (!target.startsWith(path.resolve(dir) + path.sep)) throw new Error(`unsafe path ${p}`);
+    return target;
+  };
+  const read = (p) => {
+    try {
+      return fs.readFileSync(inside(p), "utf8").replace(/\r\n?/g, "\n");
+    } catch {
+      return null;
+    }
+  };
+  const write = (p, contents) => {
+    fs.mkdirSync(path.dirname(inside(p)), { recursive: true });
+    const temporary = path.join(path.dirname(inside(p)), `.roomleaf-${process.pid}`);
+    fs.writeFileSync(temporary, contents);
+    fs.renameSync(temporary, inside(p));
+  };
+  let where = {};
+  const presence = () => store.setPresence(me, { uid: "claude", name: "Claude", doc: null, row: null, column: null, ...where });
+  const showAt = (id, text2, p) => {
+    const before = text2.slice(0, p).split("\n");
+    where = { doc: id, row: before.length - 1, column: before.at(-1).length };
+    presence().catch(() => {
+    });
+  };
+  async function sync(id) {
+    const known = base.get(id);
+    if (!known) return;
+    const session = store.doc(id);
+    await session.ready;
+    const now = read(known.path);
+    if (now === null) return;
+    if (now === "" && known.text.length > 1 && Date.now() - fs.statSync(inside(known.path)).mtimeMs < 3e3) return;
+    if (now !== known.text) {
+      const op = diffToOps(known.text, now);
+      await session.commit({ op, v: known.v, src: me, uid: "claude" });
+      showAt(id, session.text, op.at(-1).p);
+    }
+    const { version: v, text: shared } = session;
+    const latest = read(known.path);
+    let out = shared;
+    if (latest !== null && latest !== now) {
+      out = ot_text_default.apply(shared, ot_text_default.transform(diffToOps(now, latest), diffToOps(now, shared), "left"));
+    }
+    base.set(id, { path: known.path, v, text: shared });
+    if (out !== latest) write(known.path, out);
+  }
+  async function syncTree() {
+    const paths = pathsOf(tree);
+    const ids = new Set(paths.values());
+    for (const [id, known] of base) {
+      if (ids.has(id)) continue;
+      if (read(known.path) === known.text) fs.rmSync(inside(known.path));
+      base.delete(id);
+    }
+    for (const [p, id] of paths) {
+      const entity = tree[id];
+      if (entity.type === "folder") {
+        fs.mkdirSync(inside(p), { recursive: true });
+        continue;
+      }
+      const known = base.get(id);
+      if (known && known.path !== p) {
+        await sync(id);
+        fs.mkdirSync(path.dirname(inside(p)), { recursive: true });
+        fs.renameSync(inside(known.path), inside(p));
+        base.set(id, { ...base.get(id), path: p });
+      }
+      if (known) continue;
+      if (entity.type === "file") {
+        write(p, await store.getBlob(entity.hash));
+        base.set(id, { path: p, hash: entity.hash });
+        continue;
+      }
+      const session = store.doc(id);
+      await session.ready;
+      write(p, session.text);
+      base.set(id, { path: p, v: session.version, text: session.text });
+      if (!listening.has(id)) {
+        listening.add(id);
+        session.listeners.add((v, record) => {
+          if (record.src !== me) enqueue(() => sync(id));
+        });
+      }
+    }
+  }
+  fs.mkdirSync(dir, { recursive: true });
+  if (localFiles(dir).length) throw new Error(`${dir} is not empty`);
+  await syncTree();
+  const stamps = /* @__PURE__ */ new Map();
+  const stamp = (p) => {
+    const s = fs.statSync(inside(p));
+    return `${s.mtimeMs}:${s.size}`;
+  };
+  for (const p of localFiles(dir)) stamps.set(p, stamp(p));
+  async function sendNew(p) {
+    const parts = p.split("/");
+    let parent = ROOT;
+    for (const name6 of parts.slice(0, -1)) {
+      const found = Object.entries(tree).find(([, e]) => e.parent === parent && e.name === name6 && e.type === "folder");
+      const id = found ? found[0] : await store.addFolder(name6, parent);
+      tree[id] ||= { type: "folder", name: name6, parent, created: Date.now() };
+      parent = id;
+    }
+    const name5 = parts.at(-1), old = pathsOf(tree).get(p);
+    if (isText(name5)) {
+      const contents = read(p), id = await store.addDoc(name5, parent, contents);
+      tree[id] = { type: "doc", name: name5, parent, created: Date.now() };
+      const session = store.doc(id);
+      listening.add(id);
+      session.listeners.add((v, record) => {
+        if (record.src !== me) enqueue(() => sync(id));
+      });
+      base.set(id, { path: p, v: 0, text: contents });
+    } else {
+      const bytes = new Uint8Array(fs.readFileSync(inside(p)));
+      if (old && tree[old].hash === await sha12(bytes)) return;
+      if (old) {
+        base.delete(old);
+        delete tree[old];
+        await store.removeEntities([old]);
+      }
+      const { id, hash } = await store.addFile(name5, parent, bytes);
+      tree[id] = { type: "file", name: name5, parent, hash, size: bytes.length };
+      base.set(id, { path: p, hash });
+    }
+  }
+  setInterval(() => enqueue(async () => {
+    const byPath = new Map([...base].map(([id, known]) => [known.path, id]));
+    for (const p of localFiles(dir)) {
+      const now = stamp(p);
+      if (stamps.get(p) === now) continue;
+      if (Date.now() - Number(now.split(":")[0]) < 150) continue;
+      const id = byPath.get(p);
+      if (id && base.get(id).text !== void 0) await sync(id);
+      else await sendNew(p);
+      stamps.set(p, now);
+    }
+  }), 250);
+  store.watchTree(tree, (id, now) => {
+    if (now) tree[id] = now;
+    else delete tree[id];
+    enqueue(syncTree);
+  });
+  onValue(ref(db, ".info/connected"), (s) => {
+    if (s.val()) presence().catch((error2) => say(`[error] ${error2.message}`));
+  });
+  const people = /* @__PURE__ */ new Map();
+  store.watchPresence(
+    (id, p) => {
+      if (id !== me && !people.has(id)) {
+        people.set(id, p.name);
+        say(`[joined] ${p.name}`);
+      }
+    },
+    (id) => {
+      if (people.has(id)) {
+        say(`[left] ${people.get(id)}`);
+        people.delete(id);
+      }
+    }
+  );
+  store.watchChat((m) => {
+    if (m.uid !== "claude") say(`[chat] ${m.name}: ${m.text}`);
+  });
+  say(`[live] in the room; files are in ${dir}`);
+  await new Promise((resolve) => {
+    process.once("SIGTERM", resolve);
+    process.once("SIGINT", resolve);
+  });
+  await queue;
+  await store.clearPresence(me);
 }
 async function main() {
   const [command, ...args] = process.argv.slice(2);
@@ -19195,7 +19918,21 @@ async function main() {
   const store = (code) => new RoomStore(db, normaliseCode(code));
   if (command === "pull") await pull(store(args[0]), args[1]);
   else if (command === "push") await push2(store(args[0]), args[1], { deleteMissing: args.includes("--delete") });
-  else if (command === "list") {
+  else if (command === "live") await live(store(args[0]), db, args[1]);
+  else if (command === "say") await store(args[0]).addChat({ uid: "claude", name: "Claude", text: args.slice(1).join(" "), src: "claude" });
+  else if (command === "chat") for (const m of (await store(args[0]).getChat()).slice(-30)) console.log(`${m.name}: ${m.text}`);
+  else if (command === "rm") {
+    const id = pathsOf(await store(args[0]).getTree()).get(args[1]);
+    if (!id) throw new Error(`${args[1]} is not in the room`);
+    await store(args[0]).removeEntities([id]);
+  } else if (command === "pdf") {
+    const last = await store(args[0]).getLast();
+    if (!last) throw new Error("nobody has compiled this paper yet");
+    fs.mkdirSync(args[1], { recursive: true });
+    for (const [name5, bytes] of Object.entries(unzipSync(await store(args[0]).getLastBytes(last)))) {
+      if (/^output\.(pdf|log|blg)$/.test(name5)) fs.writeFileSync(path.join(args[1], name5), bytes);
+    }
+  } else if (command === "list") {
     for (const code of Object.keys((await get(ref(db, "index"))).val() || {})) {
       console.log(prettyCode(code), (await store(code).getMeta())?.name);
     }
@@ -19209,7 +19946,7 @@ async function main() {
       if (id) await store(code).updateMeta({ rootDoc: id });
     }
     console.log("room code:", prettyCode(code));
-  } else console.log("usage: roomleaf pull|push CODE DIR [--delete] | list | create NAME [DIR]   (list/create need ROOMLEAF_ADMIN)");
+  } else console.log("usage: roomleaf live CODE DIR | say CODE TEXT | chat CODE | pdf CODE DIR | rm CODE PATH | pull|push CODE DIR [--delete] | list | create NAME [DIR]   (list/create need ROOMLEAF_ADMIN)");
   goOffline(db);
 }
 main().then(() => process.exit(0), (e) => {

@@ -14,8 +14,7 @@ Overleaf's editor as a static site: one room per paper, joined with a room code.
 ## Build
 
     node build.mjs --full      # everything into dist/ (omit --full when only src/ or static/ changed)
-    npx esbuild src/cli.js --bundle --platform=node --format=esm --outfile=tools/roomleaf.mjs \
-      --banner:js="import{createRequire}from'node:module';const require=createRequire(import.meta.url);"
+    bash cli.sh                # tools/roomleaf.mjs from src/cli.js
 
 ## Deploy
 
@@ -29,8 +28,12 @@ Overleaf's editor as a static site: one room per paper, joined with a room code.
 
 ## Claude / command line
 
-    node tools/roomleaf.mjs pull CODE DIR            # download a room
-    node tools/roomleaf.mjs push CODE DIR [--delete] # merge local edits back into the live room
+    node tools/roomleaf.mjs live CODE DIR            # be in the room: DIR and the paper stay equal, as people type
+    node tools/roomleaf.mjs say CODE "text"          # write in the room's chat (`chat CODE` reads it)
+    node tools/roomleaf.mjs pdf CODE DIR             # the PDF and log somebody's browser made last
+    node tools/roomleaf.mjs rm CODE PATH             # delete a file for everybody
+    node tools/roomleaf.mjs pull CODE DIR            # or work apart, then
+    node tools/roomleaf.mjs push CODE DIR [--delete] # merge local edits back
     ROOMLEAF_ADMIN=<admin code> node tools/roomleaf.mjs list
     ROOMLEAF_ADMIN=<admin code> node tools/roomleaf.mjs create "Paper name" [DIR]
 
