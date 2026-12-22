@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ko">
+<html lang="ko" hidden>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -19,15 +19,10 @@ input { display:block; width:100%; margin-top:4px; padding:10px 12px; font:inher
 #code { font-family:ui-monospace,Menlo,monospace; letter-spacing:.04em }
 input:focus-visible, button:focus-visible, a:focus-visible, summary:focus-visible { outline:3px solid #9ed8b7; outline-offset:1px }
 button { font:600 15px/1 inherit; font-family:inherit; padding:11px 18px; border-radius:99px; border:1px solid transparent; background:var(--accent); color:#fff; cursor:pointer }
-button.plain { background:none; border-color:#8f99a8; color:var(--ink); padding:7px 12px; font-size:13px }
-button.danger { color:var(--bad); border-color:var(--bad) } button:disabled { opacity:.5; cursor:default }
+button:disabled { opacity:.5; cursor:default }
 [role=alert] { color:var(--bad); font-size:14px; min-height:21px; margin:10px 0 0 }
 summary { cursor:pointer; color:var(--muted); font-size:14px } details[open] summary { margin-bottom:16px }
 #admin-help { margin:0 0 18px; font-size:14px; color:var(--muted) }
-.row { display:flex; gap:8px; align-items:end } .row label { flex:1; margin:0 }
-.rooms { overflow-x:auto; margin-top:20px } table { width:100%; border-collapse:collapse; font-size:14px }
-td, th { text-align:left; padding:10px 8px; border-top:1px solid var(--line); white-space:nowrap } td:first-child { white-space:normal; min-width:160px }
-td:last-child { text-align:right } td button + button { margin-left:4px } code { font-size:13px }
 </style>
 </head>
 <body>
@@ -47,19 +42,12 @@ td:last-child { text-align:right } td button + button { margin-left:4px } code {
   <section>
     <form id="admin-form">
       <h2>관리자 로그인</h2>
-      <p id="admin-help">새 논문 방을 만들고 모든 방을 볼 수 있습니다. 초대받은 분은 로그인 없이 위에 방 코드만 넣으면 됩니다.</p>
+      <p id="admin-help">모든 논문을 보고, zip을 올려 새 방을 만들 수 있습니다. 초대받은 분은 로그인 없이 위에 방 코드만 넣으면 됩니다.</p>
+      <label>이름 (함께 쓰는 사람에게 보입니다)<input id="admin-name" required maxlength="40" autocomplete="name"></label>
       <label>이메일<input id="admin-email" type="email" required autocomplete="username"></label>
       <label>비밀번호<input id="admin-code" type="password" required autocomplete="current-password"></label>
       <button>로그인</button>
     </form>
-    <div id="admin-panel" hidden>
-      <h2>모든 방</h2>
-      <form id="create-form" class="row">
-        <label>새 논문 이름<input id="new-name" required maxlength="150"></label>
-        <button>방 만들기</button>
-      </form>
-      <div class="rooms"><table><thead><tr><th>논문</th><th>방 코드</th><th>만든 날</th><th></th></tr></thead><tbody id="rooms"></tbody></table></div>
-    </div>
     <p id="admin-error" role="alert"></p>
   </section>
 </details>

@@ -1,5 +1,5 @@
 // Routes the editor's API requests to the page itself, which answers them.
-const API = /^\/(project|download\/project|user|system|error|event|spelling|tutorial|editingSession)(\/|$)/
+const API = /^\/(project|download\/project|user|system|error|event|spelling|tutorial|editingSession|api|tag|notifications)(\/|$)/
 self.addEventListener('install', () => self.skipWaiting())
 self.addEventListener('activate', e => e.waitUntil(self.clients.claim()))
 self.addEventListener('fetch', event => {
